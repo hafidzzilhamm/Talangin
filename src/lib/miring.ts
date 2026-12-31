@@ -1,5 +1,9 @@
 import type { Tulisan } from './struk'
 
+/** Sekitar 35 derajat. Lebih dari itu, tulisan di fotonya memang tidak dibaca. */
+const MIRING_MAKS = 0.7
+const LANGKAH = 0.01
+
 /**
  * Mengukur kemiringan tulisan di foto (turun per piksel ke kanan, 0 berarti lurus).
  * Untuk tiap potongan tulisan yang cukup lebar, dicoba beberapa kemiringan dan diambil yang membuat
@@ -19,16 +23,16 @@ export function ukurKemiringan(
     const x1 = Math.min(lebarFoto, Math.ceil(t.x + t.lebar))
     const y1 = Math.min(tinggiFoto, Math.ceil(t.y + t.tinggi))
     const [lebar, tinggi] = [x1 - x0, y1 - y0]
-    if (tinggi < 8 || lebar < tinggi * 2) continue
+    // Kotak tulisan miring ikut meninggi, jadi batas lebarnya longgar.
+    if (tinggi < 8 || lebar < tinggi * 1.3) continue
 
     let jumlah = 0
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) jumlah += abu[y * lebarFoto + x]!
     const rata = jumlah / (lebar * tinggi)
 
-    const geserMaks = Math.ceil(lebar * 0.13)
+    const geserMaks = Math.ceil((lebar * MIRING_MAKS) / 2) + 1
     let terbaik = { nilai: 0, miring: 0 }
-    for (let m = -25; m <= 25; m++) {
-      const miring = m / 100
+    for (let miring = -MIRING_MAKS; miring <= MIRING_MAKS + 1e-9; miring += LANGKAH) {
       const kumpul = new Float64Array(tinggi + geserMaks * 2 + 1)
       for (let x = 0; x < lebar; x++) {
         const geser = Math.round(miring * (x - lebar / 2)) - geserMaks

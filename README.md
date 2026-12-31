@@ -41,7 +41,7 @@ Tombol **Foto struk** mengisi item, diskon, service, dan pajak dari foto. Fotony
 - Pembacanya [PP-OCRv6 tiny](https://github.com/PaddlePaddle/PaddleOCR) (Apache-2.0) lewat `ppu-paddle-ocr` dan `onnxruntime-web`, jalan di Web Worker. Berkasnya sekitar 10 MB dan baru diunduh saat tombolnya dipakai.
 - Alurnya: luruskan foto (`miring.ts`), baca tulisan (`struk.worker.ts`), susun jadi baris lalu kenali isinya (`struk.ts`).
 - Hasilnya bisa salah, jadi totalnya dicocokkan dengan total di struk. Kalau beda, muncul peringatan.
-- Struk tulisan tangan dan foto yang terbalik atau menyamping belum didukung.
+- Foto miring sampai sekitar 35 derajat diluruskan otomatis. Struk tulisan tangan dan foto yang terbalik atau menyamping belum didukung.
 
 ## Struktur
 

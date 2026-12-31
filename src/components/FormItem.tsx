@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import type { IsiItem } from '../hooks/useTagihan'
-import { cekItem, rapikanNama, type DrafItem, type SalahItem } from '../lib/validasi'
+import { cekItem, NAMA_ITEM_MAKS, rapikanNama, type DrafItem, type SalahItem } from '../lib/validasi'
 import { InputAngka } from './InputAngka'
 import { Pesan } from './Pesan'
 
@@ -54,7 +54,7 @@ export function FormItem({ awal, fokus = false, onSimpan, onBatal, onHapus, onDr
         type="text"
         autoComplete="off"
         autoFocus={fokus}
-        maxLength={60}
+        maxLength={NAMA_ITEM_MAKS}
         placeholder="Misalnya nasi goreng…"
         value={draf.nama}
         onChange={(e) => ganti({ nama: e.target.value })}

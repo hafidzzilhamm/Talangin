@@ -86,7 +86,145 @@ CASH 100,000`),
   })
 })
 
+/** Bentuk dan salah bacanya dari foto struk asli. Nama orang dan nomor telepon dihilangkan. */
+describe('bacaStruk membaca struk asli', () => {
+  it('minimarket: "1,00 X @14.500", dan total sebaris dengan jumlah item', () => {
+    expect(
+      ringkas(`
+TRANS :002-194709001
+KASSA : 002-A 31.10.24 [19:47]
+FINNA ULEG SAMBAL UDANG 10'SX15G/10
+1,00 ×@14.500 14.500
+WALLS 57ML COOKIES & CREAM/42
+1,00×@5.000 5.000
+Item: 2 TOTAL :Rp 19.500
+TUNAI :Rp 50.000
+Qty : 2 KEMBALI :Rp 30.500
+SUDAH TERMASUK PPN 11% UNTUK BKP`),
+    ).toEqual({
+      item: ["1 FINNA ULEG SAMBAL UDANG 10'SX15G/10 @14500", '1 WALLS 57ML COOKIES & CREAM/42 @5000'],
+      diskon: 0,
+      service: 0,
+      pajak: 0,
+      total: 19_500,
+    })
+  })
+
+  it('nama item dua baris, dan kode pos di kop', () => {
+    expect(
+      ringkas(`
+Purbalingga-Jawa Tengah
+53311,
+Date :06/05/2025 14:21
+Sales Type : Normal
+Crispy Beef
+Steak-BROWN SAUCE
+1× 35.000 35.000
+Crispy Beef Steak-BBQ
+SAUCE
+1x 35.000 35.000
+AMDK
+2x 6.000 12.000
+Total Item 4
+Subtotal 82.000
+Tax 8.200
+Total 90.200
+Tender
+QRIS 90.200
+Change 0`),
+    ).toEqual({
+      item: [
+        '1 Crispy Beef Steak-BROWN SAUCE @35000',
+        '1 Crispy Beef Steak-BBQ SAUCE @35000',
+        '2 AMDK @6000',
+      ],
+      diskon: 0,
+      service: 0,
+      pajak: 10,
+      total: 90_200,
+    })
+  })
+
+  it('pilihan di bawah item jadi bagian namanya, dan total yang terpotong diganti nominal debit', () => {
+    expect(
+      ringkas(`
+Table : 1A
+2 Tenderloin NZ 290.908
+2 Medium Well
+2 Mushroom Sauce
+1 Tenderloin NZ 145.454
+1 Blackpepper Sauce
+4 Ice Tea sweet 72.724
+7 items
+Subtotal : 509.086
+Pajak 10%: 50.909
+Grand Total: 559.99
+DEBIT KREDIT CIMB NIAGA : 559.995`),
+    ).toEqual({
+      item: [
+        '2 Tenderloin NZ, Medium Well, Mushroom Sauce @145454',
+        '1 Tenderloin NZ, Blackpepper Sauce @145454',
+        '4 Ice Tea sweet @18181',
+      ],
+      diskon: 0,
+      service: 0,
+      pajak: 10,
+      total: 559_995,
+    })
+  })
+
+  it('service dan PPN tanpa persen, lalu "Balance"', () => {
+    const hasil = ringkas(`
+DINE IN SB022308
+1 Es Teh Manis 8,000
+2 Paket Lengkap Bebek 130,200
+KP 1/2
+Subtotal 138,200
+Service Charge 6,900
+PPN 14,500
+Total 159,60
+Balance 159,600
+Total Item 2
+Total Qty 3`)
+    expect(hasil.item).toEqual(['1 Es Teh Manis @8000', '2 Paket Lengkap Bebek, KP 1/2 @65100'])
+    expect(hasil).toMatchObject({ service: 4.99, pajak: 9.99, total: 159_600 })
+  })
+
+  it('"Amount Paid" dan saldo kartu bukan total, tapi menolong kalau totalnya terpotong', () => {
+    const struk = (total: string) =>
+      ringkas(`
+Bill No :C3089700
+1 Nasi Putih. 7.272
+1 Ayam Goreng Lengkuas 25.454
+SUB-TOTAL 32.726
+PB1 10% 3.273
+Rounding 1
+TOTAL ${total}
+Amount Paid 36.000
+Card Balance 14.000`)
+    expect(struk('36.000')).toMatchObject({ pajak: 10, total: 36_000 })
+    expect(struk('36.00')).toEqual(struk('36.000'))
+  })
+})
+
 describe('bacaStruk tahan salah baca', () => {
+  it('harga polos tanpa titik terbaca, nomor nota tidak', () => {
+    const hasil = ringkas('Bill C3089700\nNasi Goreng 2 15000 30000\nEs Teh 5000\nTotal 35000')
+    expect(hasil.item).toEqual(['2 Nasi Goreng @15000', '1 Es Teh @5000'])
+    expect(hasil.total).toBe(35_000)
+  })
+
+  it('keterangan di tengah daftar tidak menghapus item', () => {
+    expect(ringkas('Soto 20000\nNote: pedas\nChicken Tender 30.000\nTotal 50.000').item).toEqual([
+      '1 Soto @20000',
+      '1 Chicken Tender @30000',
+    ])
+  })
+
+  it('total baris yang salah satu digit dibetulkan dari jumlah kali harga', () => {
+    expect(ringkas('GEPREK ORI 2 22,000 44,006').item).toEqual(['2 GEPREK ORI @22000'])
+  })
+
   it('memperbaiki angka dan huruf yang tertukar', () => {
     expect(ringkas('1x Salmon Ro11 Rp68. 000\n2xCh1cken Katsu Rρ110.000\n0cha Rpl2.000').item).toEqual([
       '1 Salmon Roll @68000',
@@ -158,7 +296,7 @@ it('susunBaris menyejajarkan nama dan harga di foto miring', () => {
   expect(bacaStruk(baris)).toMatchObject({
     item: [
       { nama: 'Salmon Roll', harga: 68_000, jumlah: 1 },
-      { nama: 'Chicken Katsu Don', harga: 55_000, jumlah: 2 },
+      { nama: 'Chicken Katsu Don, No onion', harga: 55_000, jumlah: 2 },
       { nama: 'Ocha Dingin', harga: 12_000, jumlah: 4 },
       { harga: 39_000, jumlah: 1 },
     ],

@@ -4,6 +4,7 @@ import { cariPembayar } from './tagihan'
 
 export const HARGA_MAKS = 100_000_000
 export const JUMLAH_MAKS = 999
+export const NAMA_ITEM_MAKS = 80
 
 export const rapikanNama = (nama: string) => nama.trim().replace(/\s+/g, ' ')
 

@@ -9,6 +9,8 @@ import type { Tulisan } from './struk'
 
 /** Sisi terpanjang foto yang diproses. Lebih besar tidak lebih akurat, cuma lebih lambat. */
 const SISI_MAKS = 2000
+/** Foto kecil (misalnya kiriman chat) diperbesar supaya hurufnya cukup tinggi untuk dibaca. */
+const SISI_MIN = 1100
 
 export type PesanWorker =
   | { jenis: 'baca' }
@@ -51,7 +53,8 @@ function gambar(lebar: number, tinggi: number, lukis: (g: OffscreenCanvasRenderi
 
 async function muatFoto(foto: Blob) {
   const bitmap = await createImageBitmap(foto)
-  const skala = Math.min(1, SISI_MAKS / Math.max(bitmap.width, bitmap.height))
+  const sisi = Math.max(bitmap.width, bitmap.height)
+  const skala = sisi < SISI_MIN ? Math.min(3, SISI_MIN / sisi) : Math.min(1, SISI_MAKS / sisi)
   return gambar(bitmap.width * skala, bitmap.height * skala, (g) =>
     g.drawImage(bitmap, 0, 0, g.canvas.width, g.canvas.height),
   )
@@ -80,19 +83,32 @@ function putar(kanvas: OffscreenCanvas, sudut: number) {
 addEventListener('message', async ({ data: foto }: MessageEvent<Blob>) => {
   let sebab: 'foto' | 'unduh' | 'baca' = 'foto'
   try {
-    let kanvas = await muatFoto(foto)
+    const asli = await muatFoto(foto)
     sebab = 'unduh'
     const pembaca = await siapkan()
     sebab = 'baca'
     kirim({ jenis: 'baca' })
 
     // Tulisan yang miring sering salah baca, jadi fotonya diluruskan dulu.
-    const { boxes } = await pembaca.detect(kanvas)
-    const kotak = boxes.map((b) => ({ teks: '', x: b.x, y: b.y, lebar: b.width, tinggi: b.height }))
-    const miring = ukurKemiringan(keAbu(kanvas), kanvas.width, kotak)
-    if (Math.abs(miring) >= 0.02) kanvas = putar(kanvas, -Math.atan(miring))
+    // Diukur dua kali: di foto yang sangat miring, ukuran pertama baru mendekati.
+    let kanvas = asli
+    let sudut = 0
+    for (let putaran = 0; putaran < 2; putaran++) {
+      const { boxes } = await pembaca.detect(kanvas)
+      const kotak = boxes.map((b) => ({ teks: '', x: b.x, y: b.y, lebar: b.width, tinggi: b.height }))
+      const miring = ukurKemiringan(keAbu(kanvas), kanvas.width, kotak)
+      if (Math.abs(miring) < 0.02) break
+      sudut -= Math.atan(miring)
+      kanvas = putar(asli, sudut)
+    }
 
-    const { results } = await pembaca.recognize(kanvas, { flatten: true, noCache: true })
+    // Dibaca per kotak. Bawaannya menyatukan kotak sebaris, dan ikut menyeret motif meja atau kain
+    // di belakang struk sehingga satu baris bisa hilang.
+    const { results } = await pembaca.recognize(kanvas, {
+      flatten: true,
+      noCache: true,
+      strategy: 'per-box',
+    })
     kirim({
       jenis: 'selesai',
       tulisan: results.map(({ text, box }) => ({
