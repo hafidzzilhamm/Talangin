@@ -7,6 +7,7 @@ export const tagihanKosong = (): Tagihan => ({
   service: 0,
   pajak: 0,
   pembayarId: null,
+  totalStruk: null,
 })
 
 /** Item yang diikuti seseorang. */

@@ -28,4 +28,6 @@ export interface Tagihan {
   /** Dalam persen, misalnya 10 atau 11. */
   pajak: number
   pembayarId: string | null
+  /** Total yang tertulis di foto struk, untuk dicocokkan. Null kalau diisi manual. */
+  totalStruk: number | null
 }

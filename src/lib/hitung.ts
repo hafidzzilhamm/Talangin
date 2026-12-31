@@ -1,4 +1,4 @@
-import type { Diskon, Tagihan } from '../types'
+import type { Diskon, Item, Tagihan } from '../types'
 
 export interface TotalTagihan {
   subtotal: number
@@ -57,7 +57,7 @@ export function bagiProporsional(total: number, bobot: number[]): number[] {
   return bagian.map((b) => b.nilai)
 }
 
-export function hitungSubtotal(tagihan: Pick<Tagihan, 'item'>): number {
+export function hitungSubtotal(tagihan: { item: Pick<Item, 'harga' | 'jumlah'>[] }): number {
   return tagihan.item.reduce((a, item) => a + item.harga * item.jumlah, 0)
 }
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import type { IsiItem } from '../hooks/useTagihan'
 import { formatAngka } from '../lib/format'
@@ -15,6 +15,10 @@ interface Props {
   onHapus: (item: Item) => void
   onGantiPeserta: (itemId: string, orangId: string) => void
   onDraf: (ada: boolean) => void
+  /** Tombol foto struk, di bawah judul. */
+  foto: ReactNode
+  /** Pencocokan dengan total di struk, setelah item terakhir. */
+  cocok: ReactNode
 }
 
 function keterangan({ harga, jumlah, peserta }: Item) {
@@ -25,7 +29,17 @@ function keterangan({ harga, jumlah, peserta }: Item) {
   return `${porsi}, dibagi ${peserta.length} jadi ${kira}${formatAngka(Math.floor(total / peserta.length))} per orang`
 }
 
-export function DaftarItem({ item, orang, onTambah, onUbah, onHapus, onGantiPeserta, onDraf }: Props) {
+export function DaftarItem({
+  item,
+  orang,
+  onTambah,
+  onUbah,
+  onHapus,
+  onGantiPeserta,
+  onDraf,
+  foto,
+  cocok,
+}: Props) {
   /** Id item yang sedang diubah, 'baru' untuk item baru, null kalau form tertutup. */
   const [form, setForm] = useState<string | null>(null)
   const idForm = item.some((i) => i.id === form) ? form : item.length === 0 || form === 'baru' ? 'baru' : null
@@ -43,8 +57,11 @@ export function DaftarItem({ item, orang, onTambah, onUbah, onHapus, onGantiPese
         Makan apa aja?
       </h2>
 
+      {foto}
+      {item.length === 0 ? <p className="mt-3 mb-4 text-sm text-redup">Atau isi satu-satu di bawah.</p> : null}
+
       {item.length > 0 ? (
-        <ul ref={daftar}>
+        <ul ref={daftar} className="mt-4">
           {item.map((i) => (
             <li key={i.id} id={`item-${i.id}`} className="border-t-2 border-garis py-4">
               {idForm === i.id ? (
@@ -112,6 +129,7 @@ export function DaftarItem({ item, orang, onTambah, onUbah, onHapus, onGantiPese
       ) : null}
 
       <div className={item.length > 0 ? 'border-t-2 border-garis pt-4' : ''}>
+        {cocok}
         {idForm === 'baru' ? (
           <FormItem
             fokus={item.length > 0}

@@ -1,6 +1,6 @@
 # Talangin
 
-Web app buat bagi tagihan makan bareng teman. Tanpa login dan tanpa server: semua data disimpan di browser (localStorage).
+Web app buat bagi tagihan makan bareng teman. Tanpa login dan tanpa server: semua data disimpan di browser (localStorage), dan foto struk dibaca langsung di perangkat.
 
 ## Menjalankan
 
@@ -34,10 +34,19 @@ Tidak ada environment variable yang perlu diisi.
 
 Logikanya ada di `src/lib/hitung.ts`, terpisah dari tampilan.
 
+## Foto struk
+
+Tombol **Foto struk** mengisi item, diskon, service, dan pajak dari foto. Fotonya tidak pernah dikirim ke mana pun.
+
+- Pembacanya [PP-OCRv6 tiny](https://github.com/PaddlePaddle/PaddleOCR) (Apache-2.0) lewat `ppu-paddle-ocr` dan `onnxruntime-web`, jalan di Web Worker. Berkasnya sekitar 10 MB dan baru diunduh saat tombolnya dipakai.
+- Alurnya: luruskan foto (`miring.ts`), baca tulisan (`struk.worker.ts`), susun jadi baris lalu kenali isinya (`struk.ts`).
+- Hasilnya bisa salah, jadi totalnya dicocokkan dengan total di struk. Kalau beda, muncul peringatan.
+- Struk tulisan tangan dan foto yang terbalik atau menyamping belum didukung.
+
 ## Struktur
 
 ```
-src/lib/          logika murni, penyimpanan, tema, dan tesnya
+src/lib/          perhitungan, pembaca struk, penyimpanan, tema, dan tesnya
 src/hooks/        data tagihan
 src/components/   tampilan
 src/index.css     warna tiap tema dan gaya dasar

@@ -70,6 +70,11 @@ describe('ringkasan', () => {
 })
 
 describe('bacaTagihan', () => {
+  it('data lama tanpa totalStruk tetap terbaca', () => {
+    const { totalStruk: _, ...lama } = contohBrief()
+    expect(bacaTagihan(JSON.stringify(lama))).toEqual(contohBrief())
+  })
+
   it('bolak-balik tanpa berubah', () => {
     expect(bacaTagihan(JSON.stringify(contohBrief()))).toEqual(contohBrief())
   })

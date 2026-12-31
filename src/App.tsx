@@ -1,7 +1,10 @@
 import { useState, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 import { BiayaTambahan } from './components/BiayaTambahan'
+import { CocokStruk } from './components/CocokStruk'
 import { DaftarItem } from './components/DaftarItem'
 import { DaftarOrang } from './components/DaftarOrang'
+import { FotoStruk } from './components/FotoStruk'
 import { Hasil } from './components/Hasil'
 import { Konfirmasi, type IsiKonfirmasi } from './components/Konfirmasi'
 import { Pembayar } from './components/Pembayar'
@@ -10,6 +13,7 @@ import { Pesan } from './components/Pesan'
 import { useTagihan } from './hooks/useTagihan'
 import { formatRupiah } from './lib/format'
 import { hitungSubtotal, hitungTotal } from './lib/hitung'
+import type { IsiStruk } from './lib/struk'
 import { cariPembayar, itemMilik } from './lib/tagihan'
 import { biayaValid, cekSiap, type Masalah } from './lib/validasi'
 import type { Orang } from './types'
@@ -24,7 +28,7 @@ function bawaKe(target: string) {
   const elemen = document.getElementById(target)
   const kontrol = elemen?.matches('input')
     ? elemen
-    : elemen?.querySelector<HTMLElement>('input, [aria-pressed]')
+    : elemen?.querySelector<HTMLElement>('input:not([type=file]), [aria-pressed]')
   kontrol?.focus({ preventScroll: true })
   const halus = !matchMedia('(prefers-reduced-motion: reduce)').matches
   elemen?.scrollIntoView({ block: 'center', behavior: halus ? 'smooth' : 'auto' })
@@ -39,6 +43,8 @@ export function App() {
   const [pengaturan, setPengaturan] = useState(false)
   /** Naik tiap "Mulai baru", supaya isian yang belum disimpan ikut bersih. */
   const [sesi, setSesi] = useState(0)
+  /** Hasil foto terakhir. Nomornya mengulang DaftarItem, supaya form yang terbuka ikut tertutup. */
+  const [struk, setStruk] = useState({ nomor: 0, info: '' })
 
   const pembayar = cariPembayar(tagihan)
   const masalah: Masalah[] = [
@@ -58,6 +64,30 @@ export function App() {
     }
     setDicoba(true)
     bawaKe(pertama.target)
+  }
+
+  const pakaiStruk = (isi: IsiStruk) => {
+    const terapkan = () => {
+      flushSync(() => {
+        aksi.isiDariStruk(isi)
+        setDraf((d) => ({ ...d, item: false }))
+        setDicoba(false)
+        setStruk(({ nomor }) => ({
+          nomor: nomor + 1,
+          info: `${isi.item.length} item kebaca dari struk. Cek dulu nama, harga, dan jumlahnya, baru pilih siapa yang ikut.${
+            isi.total === null ? ' Total di struknya nggak kebaca, jadi cocokin sendiri ya.' : ''
+          }`,
+        }))
+      })
+      document.getElementById('item')?.scrollIntoView({ block: 'start' })
+    }
+    if (tagihan.item.length === 0) return terapkan()
+    setKonfirmasi({
+      judul: 'Ganti dengan isi struk?',
+      isi: `${isi.item.length} item kebaca. Item, diskon, service, dan pajak yang sekarang bakal diganti.`,
+      tombol: 'Ganti',
+      onYa: terapkan,
+    })
   }
 
   const hapusOrang = (orang: Orang) => {
@@ -106,6 +136,7 @@ export function App() {
                     aksi.mulaiBaru()
                     setDraf({ orang: false, item: false })
                     setDicoba(false)
+                    setStruk((s) => ({ ...s, info: '' }))
                     setSesi((n) => n + 1)
                     window.scrollTo(0, 0)
                   },
@@ -138,12 +169,30 @@ export function App() {
               onDraf={(ada) => setDraf((d) => ({ ...d, orang: ada }))}
             />
             <DaftarItem
+              key={struk.nomor}
               item={tagihan.item}
               orang={tagihan.orang}
               onTambah={aksi.tambahItem}
               onUbah={aksi.ubahItem}
               onGantiPeserta={aksi.gantiPeserta}
               onDraf={(ada) => setDraf((d) => ({ ...d, item: ada }))}
+              foto={
+                <>
+                  <FotoStruk onTerbaca={pakaiStruk} />
+                  <p aria-live="polite" className="mt-3 text-sm text-redup empty:hidden">
+                    {tagihan.item.length > 0 ? struk.info : ''}
+                  </p>
+                </>
+              }
+              cocok={
+                tagihan.totalStruk !== null && biayaValid(tagihan) ? (
+                  <CocokStruk
+                    totalStruk={tagihan.totalStruk}
+                    total={hitungTotal(tagihan).total}
+                    onAbaikan={() => aksi.ubah({ totalStruk: null })}
+                  />
+                ) : null
+              }
               onHapus={(item) =>
                 setKonfirmasi({
                   judul: `Hapus ${item.nama}?`,

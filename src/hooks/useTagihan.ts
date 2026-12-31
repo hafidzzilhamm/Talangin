@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { muatTagihan, simpanTagihan } from '../lib/penyimpanan'
 import { hapusOrang, tagihanKosong } from '../lib/tagihan'
+import type { IsiStruk } from '../lib/struk'
 import type { Item, Tagihan } from '../types'
 
 // crypto.randomUUID tidak ada di halaman http biasa, misalnya saat dites dari HP lewat IP lokal.
@@ -18,7 +19,7 @@ export function useTagihan() {
 
   return {
     tagihan,
-    /** Untuk diskon, service, pajak, dan pembayar. */
+    /** Untuk selain daftar orang dan item. */
     ubah: (perubahan: Partial<Omit<Tagihan, 'orang' | 'item'>>) =>
       setTagihan((t) => ({ ...t, ...perubahan })),
     tambahOrang: (nama: string) =>
@@ -40,6 +41,16 @@ export function useTagihan() {
         peserta: i.peserta.includes(orangId)
           ? i.peserta.filter((p) => p !== orangId)
           : [...i.peserta, orangId],
+      })),
+    /** Mengganti item dan biaya dengan isi struk. Orang dan pembayar tetap. */
+    isiDariStruk: ({ item, diskon, service, pajak, total }: IsiStruk) =>
+      setTagihan((t) => ({
+        ...t,
+        item: item.map((i) => ({ ...i, id: idBaru(), peserta: [] })),
+        diskon: { jenis: 'rp', nilai: diskon },
+        service,
+        pajak,
+        totalStruk: total,
       })),
     mulaiBaru: () => setTagihan(tagihanKosong()),
   }

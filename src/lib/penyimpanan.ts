@@ -45,6 +45,7 @@ export function bacaTagihan(json: string | null): Tagihan {
     service: nomor(data.service),
     pajak: nomor(data.pajak),
     pembayarId: idOrang.has(pembayarId) ? pembayarId : null,
+    totalStruk: nomor(data.totalStruk) > 0 ? Math.round(nomor(data.totalStruk)) : null,
   }
 }
 
