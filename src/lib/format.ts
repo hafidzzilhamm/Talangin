@@ -27,3 +27,15 @@ export function bacaPersen(teks: string): number {
   const nilai = Number(`${cocok[2] || '0'}.${cocok[3] || '0'}`)
   return nilai !== 0 && cocok[1] ? -nilai : nilai
 }
+
+const tanggal = new Intl.DateTimeFormat('id-ID', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** "Sab, 31 Jan 2026, 19.42" */
+export const formatWaktu = (waktu: number) => tanggal.format(waktu)

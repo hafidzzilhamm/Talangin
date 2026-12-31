@@ -31,8 +31,8 @@ describe('contoh dari brief', () => {
   it('rincian Budi lengkap', () => {
     expect(hitungPembagian(contohBrief())[1]).toMatchObject({
       item: [
-        { nama: 'Ayam bakar', dibagi: 1, nilai: 40_000 },
-        { nama: 'Es teh pitcher', dibagi: 2, nilai: 15_000 },
+        { nama: 'Ayam bakar', dibagi: 1, porsi: 1, totalPorsi: 1, nilai: 40_000 },
+        { nama: 'Es teh pitcher', dibagi: 2, porsi: 1, totalPorsi: 2, nilai: 15_000 },
       ],
       subtotal: 55_000,
       diskon: 0,
@@ -70,6 +70,33 @@ describe('urutan perhitungan', () => {
   })
 })
 
+describe('porsi beda-beda', () => {
+  const tiga = [orang('Andi'), orang('Budi'), orang('Cici')]
+  const teh = item('Es teh', 8_000, ['andi', 'budi', 'cici'], 4)
+
+  it('4 es teh, Andi minum 2: bayarnya dua kali yang lain', () => {
+    const tagihan = contohBrief({
+      orang: tiga,
+      item: [{ ...teh, porsi: { ...teh.porsi, andi: 2 } }],
+      service: 0,
+      pajak: 0,
+    })
+    expect(hitungPembagian(tagihan).map((b) => b.total)).toEqual([16_000, 8_000, 8_000])
+    pastikanPas(tagihan)
+  })
+
+  it('porsi yang belum kebagi ikut dibagi, jadi totalnya tetap pas', () => {
+    const tagihan = contohBrief({
+      orang: tiga,
+      item: [{ ...teh, porsi: { andi: 2, budi: 1 } }],
+      service: 0,
+      pajak: 0,
+    })
+    expect(hitungPembagian(tagihan).map((b) => b.total)).toEqual([21_333, 10_667, 0])
+    pastikanPas(tagihan)
+  })
+})
+
 describe('pembulatan', () => {
   it('10.000 dibagi tiga: sisa ke yang lebih dulu di daftar', () => {
     expect(bagiProporsional(10_000, [1, 1, 1])).toEqual([3_334, 3_333, 3_333])
@@ -103,7 +130,9 @@ describe('pembulatan', () => {
       const daftarOrang = Array.from({ length: 1 + acak(9) }, (_, i) => orang(`O${i}`))
       const daftarItem = Array.from({ length: 1 + acak(12) }, (_, i) => {
         const peserta = daftarOrang.filter(() => acak(2) === 1).map((o) => o.id)
-        return item(`I${i}`, acak(150_000), peserta.length ? peserta : ['o0'], 1 + acak(5))
+        const isi = item(`I${i}`, acak(150_000), peserta.length ? peserta : ['o0'], 1 + acak(5))
+        for (const id of Object.keys(isi.porsi)) isi.porsi[id] = 1 + acak(isi.jumlah)
+        return isi
       })
       const dasar = contohBrief({
         orang: daftarOrang,

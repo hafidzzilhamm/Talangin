@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import './index.css'
+import { tutupPembuka } from './lib/pembuka'
 import { muatTema, pasangTema, samakanWarnaBrowser } from './lib/tema'
 
 pasangTema(muatTema())
@@ -12,3 +13,5 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+void tutupPembuka()

@@ -7,11 +7,13 @@ import { DaftarOrang } from './components/DaftarOrang'
 import { FotoStruk } from './components/FotoStruk'
 import { Hasil } from './components/Hasil'
 import { Konfirmasi, type IsiKonfirmasi } from './components/Konfirmasi'
+import { Logo } from './components/Logo'
 import { Pembayar } from './components/Pembayar'
 import { Pengaturan } from './components/Pengaturan'
 import { Pesan } from './components/Pesan'
+import { Riwayat } from './components/Riwayat'
 import { useTagihan } from './hooks/useTagihan'
-import { formatRupiah } from './lib/format'
+import { formatRupiah, formatWaktu } from './lib/format'
 import { hitungSubtotal, hitungTotal } from './lib/hitung'
 import type { IsiStruk } from './lib/struk'
 import { cariPembayar, itemMilik } from './lib/tagihan'
@@ -35,13 +37,13 @@ function bawaKe(target: string) {
 }
 
 export function App() {
-  const { tagihan, ...aksi } = useTagihan()
-  const diHasil = useSyncExternalStore(pantauHash, () => location.hash === '#hasil')
+  const { tagihan, teman, riwayat, ...aksi } = useTagihan()
+  const hash = useSyncExternalStore(pantauHash, () => location.hash)
   const [dicoba, setDicoba] = useState(false)
   const [draf, setDraf] = useState({ orang: false, item: false })
   const [konfirmasi, setKonfirmasi] = useState<IsiKonfirmasi | null>(null)
   const [pengaturan, setPengaturan] = useState(false)
-  /** Naik tiap "Mulai baru", supaya isian yang belum disimpan ikut bersih. */
+  /** Naik tiap tagihannya diganti, supaya isian yang belum disimpan ikut bersih. */
   const [sesi, setSesi] = useState(0)
   /** Hasil foto terakhir. Nomornya mengulang DaftarItem, supaya form yang terbuka ikut tertutup. */
   const [struk, setStruk] = useState({ nomor: 0, info: '' })
@@ -53,12 +55,51 @@ export function App() {
     ...cekSiap(tagihan),
   ]
 
-  if (diHasil && pembayar && masalah.length === 0) return <Hasil tagihan={tagihan} pembayar={pembayar} />
+  const dialogKonfirmasi = konfirmasi ? (
+    <Konfirmasi {...konfirmasi} onTutup={() => setKonfirmasi(null)} />
+  ) : null
+
+  /** Bersihkan sisa tagihan sebelumnya: isian setengah jalan, peringatan, dan info struk. */
+  const segarkan = () => {
+    setDraf({ orang: false, item: false })
+    setDicoba(false)
+    setStruk((s) => ({ ...s, info: '' }))
+    setSesi((n) => n + 1)
+  }
+
+  if (hash === '#hasil' && pembayar && masalah.length === 0)
+    return <Hasil key={tagihan.waktu} tagihan={tagihan} pembayar={pembayar} onLunas={aksi.tandaiLunas} />
+
+  if (hash === '#riwayat')
+    return (
+      <>
+        <Riwayat
+          riwayat={riwayat}
+          onBuka={(t) => {
+            aksi.bukaRiwayat(t)
+            segarkan()
+          }}
+          onHapus={(t) =>
+            setKonfirmasi({
+              judul: 'Hapus tagihan ini?',
+              isi: `Tagihan ${formatWaktu(t.waktu)} bakal hilang dari riwayat dan nggak bisa dikembalikan.`,
+              tombol: 'Hapus',
+              onYa: () => {
+                aksi.hapusRiwayat(t.waktu)
+                if (t.waktu === tagihan.waktu) segarkan()
+              },
+            })
+          }
+        />
+        {dialogKonfirmasi}
+      </>
+    )
 
   const lihatHasil = () => {
     const pertama = masalah[0]
     if (!pertama) {
       setDicoba(false)
+      aksi.ingatTeman()
       location.hash = 'hasil'
       return
     }
@@ -120,7 +161,8 @@ export function App() {
       </a>
       <div key={sesi} className="mx-auto max-w-2xl tepi pt-[env(safe-area-inset-top)] pb-44 lg:max-w-5xl">
         <header className="flex items-center justify-between gap-2 py-4">
-          <h1 translate="no" className="text-[1.75rem] leading-none">
+          <h1 translate="no" className="flex items-center gap-2 text-2xl leading-none">
+            <Logo className="size-8 max-[359px]:hidden" />
             Talangin
           </h1>
           <div className="-mr-2 flex items-center">
@@ -130,14 +172,14 @@ export function App() {
               onClick={() =>
                 setKonfirmasi({
                   judul: 'Mulai tagihan baru?',
-                  isi: 'Semua orang, item, dan biaya di tagihan ini bakal dihapus. Tema warna tetap.',
+                  isi:
+                    tagihan.item.length > 0
+                      ? 'Tagihan yang ini tetap ada di Riwayat, jadi bisa kamu buka lagi.'
+                      : 'Isian yang sekarang bakal dikosongin.',
                   tombol: 'Mulai baru',
                   onYa: () => {
                     aksi.mulaiBaru()
-                    setDraf({ orang: false, item: false })
-                    setDicoba(false)
-                    setStruk((s) => ({ ...s, info: '' }))
-                    setSesi((n) => n + 1)
+                    segarkan()
                     window.scrollTo(0, 0)
                   },
                 })
@@ -145,6 +187,16 @@ export function App() {
             >
               Mulai baru
             </button>
+            <a
+              href="#riwayat"
+              aria-label="Riwayat"
+              className="grid size-11 place-items-center rounded-lg text-redup hover:text-tinta"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 5v4.5h4.5M4.6 9.2A8.5 8.5 0 1 1 3.5 13" />
+                <path d="M12 8v4.500l3 2" />
+              </svg>
+            </a>
             <button
               type="button"
               aria-label="Pengaturan"
@@ -164,6 +216,7 @@ export function App() {
           <div className="grid grid-cols-1 content-start gap-10">
             <DaftarOrang
               orang={tagihan.orang}
+              teman={teman}
               onTambah={aksi.tambahOrang}
               onHapus={hapusOrang}
               onDraf={(ada) => setDraf((d) => ({ ...d, orang: ada }))}
@@ -174,7 +227,9 @@ export function App() {
               orang={tagihan.orang}
               onTambah={aksi.tambahItem}
               onUbah={aksi.ubahItem}
-              onGantiPeserta={aksi.gantiPeserta}
+              onTambahPorsi={aksi.tambahPorsi}
+              onKurangiPorsi={aksi.kurangiPorsi}
+              onSemua={aksi.pilihSemua}
               onDraf={(ada) => setDraf((d) => ({ ...d, item: ada }))}
               foto={
                 <>
@@ -242,8 +297,10 @@ export function App() {
         </div>
       </div>
 
-      {konfirmasi ? <Konfirmasi {...konfirmasi} onTutup={() => setKonfirmasi(null)} /> : null}
-      {pengaturan ? <Pengaturan onTutup={() => setPengaturan(false)} /> : null}
+      {dialogKonfirmasi}
+      {pengaturan ? (
+        <Pengaturan teman={teman} onLupakan={aksi.lupakanTeman} onTutup={() => setPengaturan(false)} />
+      ) : null}
     </>
   )
 }

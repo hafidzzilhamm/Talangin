@@ -10,14 +10,17 @@ export interface Item {
   nama: string
   harga: number
   jumlah: number
-  /** Id orang yang ikut item ini. */
-  peserta: string[]
+  /** Porsi tiap orang yang ikut, dari 1 sampai `jumlah`. Yang tidak ikut tidak ada di sini. */
+  porsi: Record<string, number>
 }
 
 export interface Diskon {
   jenis: 'rp' | 'persen'
   nilai: number
 }
+
+/** Orang yang pernah ikut, supaya tidak perlu diketik ulang. */
+export type Teman = Pick<Orang, 'nama' | 'rekening'>
 
 export interface Tagihan {
   orang: Orang[]
@@ -30,4 +33,8 @@ export interface Tagihan {
   pembayarId: string | null
   /** Total yang tertulis di foto struk, untuk dicocokkan. Null kalau diisi manual. */
   totalStruk: number | null
+  /** Nominal yang sudah ditransfer tiap orang, dicatat saat ditandai. */
+  lunas: Record<string, number>
+  /** Kapan item pertama dicatat, sekaligus penanda tagihan di riwayat. 0 kalau belum ada item. */
+  waktu: number
 }

@@ -1,8 +1,16 @@
 import { useState } from 'react'
 import { DAFTAR_TEMA, muatTema, pasangTema, simpanTema } from '../lib/tema'
+import type { Teman } from '../types'
 import { Dialog } from './Dialog'
+import { TemanTersimpan } from './TemanTersimpan'
 
-export function Pengaturan({ onTutup }: { onTutup: () => void }) {
+interface Props {
+  teman: Teman[]
+  onLupakan: (nama: string) => void
+  onTutup: () => void
+}
+
+export function Pengaturan({ teman, onLupakan, onTutup }: Props) {
   const [tema, setTema] = useState(muatTema)
 
   return (
@@ -42,6 +50,7 @@ export function Pengaturan({ onTutup }: { onTutup: () => void }) {
           ))}
         </div>
       </fieldset>
+      <TemanTersimpan teman={teman} onLupakan={onLupakan} />
       <button type="button" className="tombol tombol-utama mt-5 w-full" onClick={onTutup}>
         Selesai
       </button>

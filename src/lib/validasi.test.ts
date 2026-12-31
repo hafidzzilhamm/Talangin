@@ -69,7 +69,7 @@ describe('hapusOrang', () => {
 
     const sesudah = hapusOrang(sebelum, 'andi')
     expect(sesudah.orang.map((o) => o.nama)).toEqual(['Budi'])
-    expect(sesudah.item.map((i) => i.peserta)).toEqual([[], ['budi'], ['budi']])
+    expect(sesudah.item.map((i) => i.porsi)).toEqual([{}, { budi: 1 }, { budi: 1 }])
     expect(sesudah.pembayarId).toBeNull()
     expect(cekSiap(sesudah).map((m) => m.target)).toEqual(['item-nasi-goreng', 'pembayar'])
   })

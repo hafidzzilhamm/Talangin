@@ -1,6 +1,6 @@
 import type { Diskon, Orang, Tagihan } from '../types'
 import { hitungSubtotal } from './hitung'
-import { cariPembayar } from './tagihan'
+import { cariPembayar, jumlahPeserta } from './tagihan'
 
 export const HARGA_MAKS = 100_000_000
 export const JUMLAH_MAKS = 999
@@ -74,7 +74,7 @@ export function cekSiap(tagihan: Tagihan): Masalah[] {
   if (tagihan.orang.length === 0) tambah('orang', 'Tambah dulu siapa yang ikut makan.')
   if (tagihan.item.length === 0) tambah('item', 'Tambah dulu makanan atau minumannya.')
   for (const item of tagihan.item)
-    if (item.peserta.length === 0) tambah(`item-${item.id}`, `Pilih siapa yang ikut ${item.nama}.`)
+    if (jumlahPeserta(item) === 0) tambah(`item-${item.id}`, `Pilih siapa yang ikut ${item.nama}.`)
   tambah('diskon', cekDiskon(tagihan.diskon, hitungSubtotal(tagihan)))
   tambah('service', cekPersen(tagihan.service, 'Service'))
   tambah('pajak', cekPersen(tagihan.pajak, 'Pajak'))

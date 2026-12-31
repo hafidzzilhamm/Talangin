@@ -34,6 +34,16 @@ Tidak ada environment variable yang perlu diisi.
 
 Logikanya ada di `src/lib/hitung.ts`, terpisah dari tampilan.
 
+Satu item bisa dibagi tidak rata. Porsi tiap orang jadi bobot pembagiannya, misalnya 2, 1, 1 untuk 4 es teh.
+
+## Riwayat dan teman
+
+Semuanya di localStorage browser, jadi tidak pindah ke perangkat lain dan hilang kalau data browser dihapus.
+
+- Tagihan yang sudah punya item masuk riwayat saat diganti tagihan lain (paling banyak 200).
+- Nama dan rekening diingat setelah dipakai (paling banyak 50), dan bisa dihapus di Pengaturan.
+- Tanda "Udah transfer" menyimpan nominalnya. Kalau tagihannya berubah, tandanya gugur.
+
 ## Foto struk
 
 Tombol **Foto struk** mengisi item, diskon, service, dan pajak dari foto. Fotonya tidak pernah dikirim ke mana pun.
@@ -51,5 +61,7 @@ src/hooks/        data tagihan
 src/components/   tampilan
 src/index.css     warna tiap tema dan gaya dasar
 ```
+
+Logo digambar di tiga tempat dengan bentuk yang sama: `src/components/Logo.tsx`, `public/favicon.svg`, dan layar pembuka di `index.html`.
 
 Menambah tema: tambahkan warnanya di `src/index.css` (terang dan gelap), lalu daftarkan namanya di `src/lib/tema.ts`.

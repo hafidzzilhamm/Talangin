@@ -13,7 +13,7 @@ export const item = (nama: string, harga: number, peserta: string[], jumlah = 1)
   nama,
   harga,
   jumlah,
-  peserta,
+  porsi: Object.fromEntries(peserta.map((id) => [id, 1])),
 })
 
 export const contohBrief = (ubah: Partial<Tagihan> = {}): Tagihan => ({

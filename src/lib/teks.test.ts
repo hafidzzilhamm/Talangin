@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { contohBrief } from './contoh'
 import { bacaAngka, bacaPersen, formatAngka, formatPersen, formatRupiah } from './format'
 import { bacaTagihan } from './penyimpanan'
-import { buatRingkasan, tautanWhatsApp } from './ringkasan'
+import { buatRingkasan, labelItem, tautanWhatsApp } from './ringkasan'
 import { tagihanKosong } from './tagihan'
 
 describe('format', () => {
@@ -61,6 +61,18 @@ describe('ringkasan', () => {
     expect(teks.endsWith('Transfer ke Budi, ya!')).toBe(true)
   })
 
+  it('menandai yang udah transfer, kecuali nominalnya sudah berubah', () => {
+    expect(buatRingkasan(contohBrief({ lunas: { budi: 63_525 } }))).toContain('Rp63.525 (udah transfer)')
+    expect(buatRingkasan(contohBrief({ lunas: { budi: 60_000 } }))).not.toContain('udah transfer')
+  })
+
+  it('label item menyebut porsi hanya kalau tidak sama rata', () => {
+    const dasar = { itemId: 'x', nama: 'Es teh', nilai: 0 }
+    expect(labelItem({ ...dasar, dibagi: 1, porsi: 4, totalPorsi: 4 })).toBe('Es teh')
+    expect(labelItem({ ...dasar, dibagi: 2, porsi: 2, totalPorsi: 4 })).toBe('Es teh (dibagi 2)')
+    expect(labelItem({ ...dasar, dibagi: 3, porsi: 2, totalPorsi: 4 })).toBe('Es teh (2 dari 4 porsi)')
+  })
+
   it('tautan WhatsApp aman untuk karakter khusus', () => {
     const teks = 'Nasi & teh #1\n50%'
     const url = new URL(tautanWhatsApp(teks))
@@ -70,8 +82,15 @@ describe('ringkasan', () => {
 })
 
 describe('bacaTagihan', () => {
-  it('data lama tanpa totalStruk tetap terbaca', () => {
-    const { totalStruk: _, ...lama } = contohBrief()
+  it('data lama dengan daftar peserta, tanpa porsi dan lunas, tetap terbaca', () => {
+    const { orang, item, service, pajak, pembayarId } = contohBrief()
+    const lama = {
+      orang,
+      item: item.map(({ porsi, ...i }) => ({ ...i, peserta: Object.keys(porsi) })),
+      service,
+      pajak,
+      pembayarId,
+    }
     expect(bacaTagihan(JSON.stringify(lama))).toEqual(contohBrief())
   })
 
@@ -89,9 +108,11 @@ describe('bacaTagihan', () => {
   it('membuang item tidak valid dan peserta yang tidak dikenal', () => {
     const data = contohBrief({ pembayarId: 'hantu' })
     data.item[0]!.harga = -1
-    data.item[1]!.peserta = ['budi', 'hantu']
+    data.item[1]!.porsi = { budi: 5, hantu: 1 }
+    data.lunas = { budi: 40_000, hantu: 1 }
     const hasil = bacaTagihan(JSON.stringify(data))
-    expect(hasil.item.map((i) => i.peserta)).toEqual([['budi'], ['andi', 'budi']])
+    expect(hasil.item.map((i) => i.porsi)).toEqual([{ budi: 1 }, { andi: 1, budi: 1 }])
+    expect(hasil.lunas).toEqual({ budi: 40_000 })
     expect(hasil.pembayarId).toBeNull()
   })
 })

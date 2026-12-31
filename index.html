@@ -7,6 +7,7 @@
     <meta name="description" content="Bagi tagihan makan bareng teman sampai ke Rupiah terakhir, lalu kirim hasilnya ke WhatsApp." />
     <meta name="theme-color" content="#F3F5F7" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2" />
     <script>
@@ -18,6 +19,17 @@
     </script>
   </head>
   <body>
+    <!-- Layar pembuka. Tampil sebelum JavaScript selesai dimuat, lalu ditutup oleh src/lib/pembuka.ts. -->
+    <div id="pembuka" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <circle class="piring" cx="32" cy="32" r="30" />
+        <path class="nalangin" d="M5 19a30 30 0 0 1 54 0z" />
+        <circle class="bibir" cx="32" cy="32" r="23.5" />
+        <path class="palang" d="M0 19h64v8H0z" />
+        <path class="tiang" d="M28 26h8v38h-8z" />
+      </svg>
+      <p translate="no">Talangin</p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

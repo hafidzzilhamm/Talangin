@@ -1,24 +1,31 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { cekNama, rapikanNama } from '../lib/validasi'
-import type { Orang } from '../types'
+import type { Orang, Teman } from '../types'
 import { Pesan } from './Pesan'
 import { Piring } from './Piring'
 
 interface Props {
   orang: Orang[]
+  /** Yang pernah ikut, untuk ditawarkan lagi. */
+  teman: Teman[]
   onTambah: (nama: string) => void
   onHapus: (orang: Orang) => void
   /** Ada nama yang sudah diketik tapi belum ditambahkan. */
   onDraf: (ada: boolean) => void
 }
 
-export function DaftarOrang({ orang, onTambah, onHapus, onDraf }: Props) {
+export function DaftarOrang({ orang, teman, onTambah, onHapus, onDraf }: Props) {
   const [terbuka, setTerbuka] = useState(false)
   const [nama, setNama] = useState('')
   const [salah, setSalah] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const tampilForm = terbuka || orang.length === 0
+
+  const dicari = rapikanNama(nama).toLocaleLowerCase('id')
+  const tawaran = teman
+    .filter((t) => cekNama(t.nama, orang) === null && t.nama.toLocaleLowerCase('id').includes(dicari))
+    .slice(0, 12)
 
   const gantiNama = (baru: string) => {
     setNama(baru)
@@ -122,6 +129,29 @@ export function DaftarOrang({ orang, onTambah, onHapus, onDraf }: Props) {
             </button>
           </div>
           <Pesan id="salah-nama-orang">{salah}</Pesan>
+          {tawaran.length > 0 ? (
+            <div role="group" aria-label="Teman yang pernah ikut" className="mt-3 flex flex-wrap gap-2">
+              {tawaran.map((t) => (
+                <button
+                  key={t.nama}
+                  type="button"
+                  translate="no"
+                  aria-label={`Tambah ${t.nama}`}
+                  onClick={() => {
+                    onTambah(t.nama)
+                    gantiNama('')
+                    setTerbuka(true)
+                  }}
+                  className="flex min-h-11 max-w-full items-center gap-1.5 rounded-full border-2 border-garis bg-lapis px-3.5 font-semibold hover:border-bibir"
+                >
+                  <span aria-hidden="true" className="text-aksen-teks">
+                    +
+                  </span>
+                  <span className="truncate">{t.nama}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
         </form>
       ) : null}
     </section>

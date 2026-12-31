@@ -13,6 +13,9 @@ export interface BagianItem {
   nama: string
   /** Dibagi ke berapa orang. */
   dibagi: number
+  /** Porsi orang ini, dan porsi semua peserta. */
+  porsi: number
+  totalPorsi: number
   nilai: number
 }
 
@@ -87,17 +90,18 @@ export function hitungPembagian(tagihan: Tagihan): BagianOrang[] {
 
   for (const item of tagihan.item) {
     // Ikuti urutan daftar orang, bukan urutan memilih, supaya sisa pembulatan konsisten.
-    const peserta = orang.filter((o) => item.peserta.includes(o.id))
+    const peserta = orang.filter((o) => item.porsi[o.id])
     if (peserta.length === 0) throw new RangeError(`Item "${item.nama}" belum punya peserta`)
-    const nilai = bagiProporsional(
-      item.harga * item.jumlah,
-      peserta.map(() => 1),
-    )
+    const porsi = peserta.map((o) => item.porsi[o.id]!)
+    const totalPorsi = porsi.reduce((a, b) => a + b, 0)
+    const nilai = bagiProporsional(item.harga * item.jumlah, porsi)
     peserta.forEach((o, i) =>
       itemPerOrang.get(o.id)!.push({
         itemId: item.id,
         nama: item.nama,
         dibagi: peserta.length,
+        porsi: porsi[i]!,
+        totalPorsi,
         nilai: nilai[i]!,
       }),
     )
