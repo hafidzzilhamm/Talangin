@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id" data-tema="safir">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Talangin: bagi tagihan makan bareng</title>
+    <meta name="description" content="Bagi tagihan makan bareng teman sampai ke Rupiah terakhir, lalu kirim hasilnya ke WhatsApp." />
+    <meta name="theme-color" content="#F3F5F7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2" />
+    <script>
+      // Pasang tema sebelum halaman digambar, supaya warnanya tidak berkedip.
+      try {
+        var tema = localStorage.getItem('talangin:tema')
+        if (tema) document.documentElement.dataset.tema = tema
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,305 @@
+@import 'tailwindcss';
+@import '@fontsource/lilita-one/400.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+
+/*
+ * Warna tiap tema. Atribut data-tema dipasang di <html>, dan juga di contoh
+ * warna pada Pengaturan supaya tiap contoh memakai warnanya sendiri.
+ */
+[data-tema='safir'] {
+  --latar: #f3f5f7;
+  --lapis: #ffffff;
+  --tinta: #14213d;
+  --redup: #566179;
+  --garis: #d3dae4;
+  --bibir: #7a879f;
+  --aksen: #1b4fd8;
+  --di-aksen: #ffffff;
+  --aksen-teks: #1b4fd8;
+  --awas: #ffd84d;
+  --di-awas: #14213d;
+}
+
+[data-tema='rubi'] {
+  --latar: #eef3fb;
+  --lapis: #ffffff;
+  --tinta: #1b2559;
+  --redup: #55608c;
+  --garis: #cbd6ea;
+  --bibir: #7584b4;
+  --aksen: #d1145f;
+  --di-aksen: #ffffff;
+  --aksen-teks: #d1145f;
+  --awas: #ffe08a;
+  --di-awas: #1b2559;
+}
+
+[data-tema='zamrud'] {
+  --latar: #f0f8e8;
+  --lapis: #ffffff;
+  --tinta: #17331c;
+  --redup: #4d6a50;
+  --garis: #cfe3c1;
+  --bibir: #6b8f66;
+  --aksen: #2c7a1f;
+  --di-aksen: #ffffff;
+  --aksen-teks: #2c7a1f;
+  --awas: #ffdd70;
+  --di-awas: #17331c;
+}
+
+[data-tema='amber'] {
+  --latar: #eaf6f5;
+  --lapis: #ffffff;
+  --tinta: #0c3b40;
+  --redup: #456a6e;
+  --garis: #c2dfdd;
+  --bibir: #5e8e90;
+  --aksen: #ff8b1f;
+  --di-aksen: #2b1600;
+  --aksen-teks: #a84900;
+  --awas: #ffe873;
+  --di-awas: #0c3b40;
+}
+
+[data-tema='topaz'] {
+  --latar: #f5f2f8;
+  --lapis: #ffffff;
+  --tinta: #3a1650;
+  --redup: #6e5580;
+  --garis: #ddd3e6;
+  --bibir: #937aa5;
+  --aksen: #ffc61a;
+  --di-aksen: #3a1650;
+  --aksen-teks: #7a2e9e;
+  --awas: #ffcfc7;
+  --di-awas: #5a1010;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-tema='safir'] {
+    --latar: #10182b;
+    --lapis: #1b2640;
+    --tinta: #f1f4fa;
+    --redup: #a9b5cc;
+    --garis: #334160;
+    --bibir: #7587ab;
+    --aksen: #8db0ff;
+    --di-aksen: #0b1838;
+    --aksen-teks: #8db0ff;
+    --awas: #ffd84d;
+    --di-awas: #14213d;
+  }
+
+  [data-tema='rubi'] {
+    --latar: #121938;
+    --lapis: #1d2650;
+    --tinta: #eef3fb;
+    --redup: #aab6dc;
+    --garis: #36427a;
+    --bibir: #7484c4;
+    --aksen: #ff86b5;
+    --di-aksen: #2b0717;
+    --aksen-teks: #ff86b5;
+    --awas: #ffd55e;
+    --di-awas: #1b2559;
+  }
+
+  [data-tema='zamrud'] {
+    --latar: #0f2414;
+    --lapis: #1a3520;
+    --tinta: #edf8e6;
+    --redup: #a6c6a3;
+    --garis: #2f5235;
+    --bibir: #6a9a6b;
+    --aksen: #93d957;
+    --di-aksen: #0f2414;
+    --aksen-teks: #93d957;
+    --awas: #ffdd70;
+    --di-awas: #17331c;
+  }
+
+  [data-tema='amber'] {
+    --latar: #082a2e;
+    --lapis: #113c41;
+    --tinta: #e6f6f4;
+    --redup: #9cc4c4;
+    --garis: #27575c;
+    --bibir: #5e9699;
+    --aksen: #ff9d3d;
+    --di-aksen: #2b1600;
+    --aksen-teks: #ffae5e;
+    --awas: #ffe873;
+    --di-awas: #0c3b40;
+  }
+
+  [data-tema='topaz'] {
+    --latar: #230c32;
+    --lapis: #351a48;
+    --tinta: #f7f0fb;
+    --redup: #c6afd6;
+    --garis: #553568;
+    --bibir: #9a7db0;
+    --aksen: #ffcb33;
+    --di-aksen: #2e1040;
+    --aksen-teks: #ffcb33;
+    --awas: #ffb5a9;
+    --di-awas: #4a0c0c;
+  }
+}
+
+@theme inline {
+  --color-latar: var(--latar);
+  --color-lapis: var(--lapis);
+  --color-tinta: var(--tinta);
+  --color-redup: var(--redup);
+  --color-garis: var(--garis);
+  --color-bibir: var(--bibir);
+  --color-aksen: var(--aksen);
+  --color-di-aksen: var(--di-aksen);
+  --color-aksen-teks: var(--aksen-teks);
+  --color-awas: var(--awas);
+  --color-di-awas: var(--di-awas);
+
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-judul: 'Lilita One', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+    background: var(--latar);
+    /* Bidang yang sedang diisi tidak tertutup bilah total di bawah. */
+    scroll-padding: 1.5rem 0 8rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Halaman di belakang dialog tidak ikut tergulir. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    color: var(--tinta);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-judul);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  a,
+  button,
+  label {
+    touch-action: manipulation;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--aksen-teks);
+    outline-offset: 3px;
+  }
+
+  ::placeholder {
+    color: var(--redup);
+    opacity: 1;
+  }
+}
+
+/* Jarak tepi halaman, termasuk lekukan layar saat HP dimiringkan. */
+@utility tepi {
+  padding-inline: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+@utility tombol {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.625rem 1.375rem;
+  font-weight: 700;
+  text-align: center;
+  transition: transform 120ms ease-out;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@utility tombol-utama {
+  background: var(--aksen);
+  color: var(--di-aksen);
+
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in oklab, var(--aksen) 88%, var(--tinta));
+    }
+  }
+}
+
+@utility tombol-garis {
+  border: 2px solid var(--aksen-teks);
+  color: var(--aksen-teks);
+
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in oklab, var(--aksen-teks) 10%, transparent);
+    }
+  }
+}
+
+@utility tombol-teks {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 0.5rem;
+  padding-inline: 0.5rem;
+  font-weight: 600;
+  color: var(--redup);
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--tinta);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+}
+
+@utility bidang {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  border: 2px solid var(--bibir);
+  border-radius: 0.625rem;
+  background: var(--lapis);
+  padding: 0.5rem 0.875rem;
+
+  &:focus-visible {
+    border-color: var(--aksen-teks);
+    outline-offset: 0;
+    outline-width: 2px;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--tinta);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
