@@ -63,3 +63,7 @@ Cara hitung, pembaca struk, penyimpanan, dan catatan gaya dijelaskan di [catatan
 Repo ini terhubung ke Vercel, jadi perubahan di `main` langsung tayang. Untuk salinanmu sendiri, pilih repo-nya di [vercel.com/new](https://vercel.com/new) lalu klik **Deploy**; Vite dikenali otomatis.
 
 Tidak ada environment variable yang perlu diisi. Alamat gambar pratinjau link (`public/pratinjau.jpg`) terisi sendiri dari Vercel; di tempat lain, isi `SITUS=https://alamatmu` waktu build.
+
+## Lisensi
+
+[MIT](LICENSE)
