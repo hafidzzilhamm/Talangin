@@ -1,5 +1,4 @@
-/** Sudah dibuka dari ikon di layar utama, bukan dari tab browser. */
-export const terpasang = () => matchMedia('(display-mode: standalone)').matches
+import { terpasang } from './pasang'
 
 /** Menyiapkan Tombokin supaya bisa dibuka tanpa internet. Kalau browser menolak, aplikasinya tetap jalan biasa. */
 export async function siapkanLuring() {

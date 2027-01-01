@@ -48,6 +48,7 @@ Semuanya di localStorage browser, jadi tidak pindah ke perangkat lain dan hilang
 
 ## Layar utama dan tanpa internet
 
+- Tombol **Pasang aplikasi** ada di Pengaturan. Di browser yang tidak bisa memunculkan jendela pasang (misalnya Safari), tombolnya menampilkan langkahnya.
 - Ikon dan nama aplikasinya di `public/manifest.webmanifest`.
 - `src/sw/sw.js` menyimpan berkas aplikasi, dengan daftar yang diisi otomatis waktu build. Halamannya tetap diambil dari internet dulu, jadi versi baru langsung kepakai.
 - Pembaca struk baru tersimpan setelah **Foto struk** dipakai sekali saat ada internet.
