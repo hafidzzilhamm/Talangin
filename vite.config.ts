@@ -12,7 +12,8 @@ function pekerjaLuring(): Plugin {
     generateBundle: {
       order: 'post',
       handler(_, hasil) {
-        const umum = readdirSync('public')
+        // Gambar pratinjau hanya diambil aplikasi chat, bukan pengguna.
+        const umum = readdirSync('public').filter((n) => n !== 'pratinjau.jpg')
         // Huruf yang tidak dipakai bahasa Indonesia tetap ada, tapi tidak disimpan di awal.
         const jarang = /-(cyrillic|cyrillic-ext|vietnamese)-/
         const nama = Object.keys(hasil).filter((n) => n !== 'index.html')
@@ -38,8 +39,21 @@ function pekerjaLuring(): Plugin {
   }
 }
 
+/**
+ * WhatsApp hanya menampilkan gambar pratinjau yang alamatnya lengkap. Di Vercel alamatnya terisi
+ * sendiri; di tempat lain, isi variabel SITUS waktu build, misalnya https://contoh.com.
+ */
+function alamatPratinjau(): Plugin {
+  const { SITUS, VERCEL_PROJECT_PRODUCTION_URL: vercel } = process.env
+  const situs = SITUS ?? (vercel ? `https://${vercel}` : '')
+  return {
+    name: 'alamat-pratinjau',
+    transformIndexHtml: (html) => html.replace('__SITUS__/pratinjau', `${situs.replace(/\/$/, '')}/pratinjau`),
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), pekerjaLuring()],
+  plugins: [react(), tailwindcss(), alamatPratinjau(), pekerjaLuring()],
   // Pembaca struk hanya butuh versi WASM, jauh lebih kecil daripada versi lengkap dengan WebGPU.
   resolve: { alias: [{ find: /^onnxruntime-web$/, replacement: 'onnxruntime-web/wasm' }] },
   optimizeDeps: { exclude: ['onnxruntime-web', 'ppu-paddle-ocr'] },

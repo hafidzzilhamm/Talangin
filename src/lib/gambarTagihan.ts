@@ -260,7 +260,7 @@ function susunBlok(g: Kanvas, tagihan: Tagihan, pembayar: Orang, rincian: boolea
     const nama = potong(b.nama, ISI - 32 - 54 - 12 - g.measureText(uang).width, hurufNama)
     const baris = rincian
       ? rincianOrang(b, tagihan).map((i) => ({
-          label: potong(i.label, ISI - 32 - 80, hurufRinci),
+          label: potong(i.nama, ISI - 32 - 80, hurufRinci),
           nilai: formatAngka(i.nilai),
         }))
       : []

@@ -4,6 +4,7 @@ import { hitungTotal } from '../lib/hitung'
 import { statusTagihan } from '../lib/riwayat'
 import { biayaValid } from '../lib/validasi'
 import type { Tagihan } from '../types'
+import { Kembali } from './Alat'
 
 function KeteranganStatus({ tagihan }: { tagihan: Tagihan }) {
   const status = statusTagihan(tagihan)
@@ -50,15 +51,7 @@ export function Riwayat({ riwayat, onBuka, onHapus }: Props) {
   return (
     <main className="mx-auto max-w-2xl tepi pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-12">
       <header className="kartu flex items-center gap-3.5 rounded-[1.875rem] py-3 pl-3">
-        <a
-          href="#isi"
-          aria-label="Kembali ke tagihan"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-lapis text-aksen-kuat shadow-timbul-kecil active:scale-95 active:shadow-cekung"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14.5 5.5L8 12l6.5 6.5" />
-          </svg>
-        </a>
+        <Kembali />
         <h1 ref={judul} tabIndex={-1} className="text-[1.75rem] leading-none outline-none">
           Riwayat
         </h1>

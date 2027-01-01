@@ -5,13 +5,11 @@ import { hitungPembagian, hitungTotal } from '../lib/hitung'
 import { buatRingkasan, buatTagih, rincianOrang, tautanWhatsApp, urutkanHasil } from '../lib/ringkasan'
 import { statusTagihan } from '../lib/riwayat'
 import type { Orang, Tagihan } from '../types'
+import { Alat, IKON_RIWAYAT, Kembali } from './Alat'
 import { DialogGambar } from './DialogGambar'
 import { StrukLunas } from './Logo'
 import { Pesan } from './Pesan'
 import { Piring } from './Piring'
-
-const TAUTAN =
-  'inline-flex min-h-11 items-center rounded-lg px-2 font-bold underline-offset-4 outline-current hover:underline'
 
 interface Props {
   tagihan: Tagihan
@@ -67,7 +65,7 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
         type="checkbox"
         checked={pakaiRincian}
         onChange={(e) => setPakaiRincian(e.target.checked)}
-        className="size-5 accent-aksen-teks"
+        className="centang"
       />
       Sertakan rincian
     </label>
@@ -76,16 +74,12 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
   return (
     <>
       <header className="mx-auto max-w-2xl tepi pt-[calc(env(safe-area-inset-top)+0.5rem)]">
-        <div className="rounded-[2.25rem] bg-aksen px-5.5 pt-2.5 pb-6.5 text-di-aksen shadow-timbul-aksen">
-          <nav className="-mx-2 flex justify-between gap-4">
-            <a href="#isi" className={TAUTAN}>
-              Ubah tagihan
-            </a>
-            <a href="#riwayat" className={TAUTAN}>
-              Riwayat
-            </a>
-          </nav>
-          <div className="mt-2 flex items-center justify-between gap-3">
+        <nav className="kartu flex items-center justify-between gap-3 rounded-[1.875rem] py-2.5 pr-2.5 pl-3">
+          <Kembali>Ubah tagihan</Kembali>
+          <Alat label="Riwayat" href="#riwayat" ikon={IKON_RIWAYAT} />
+        </nav>
+        <div className="mt-4 rounded-[2.25rem] bg-aksen px-5.5 pt-5 pb-6.5 text-di-aksen shadow-timbul-aksen">
+          <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h1 ref={judul} tabIndex={-1} className="text-4xl leading-none break-words outline-none">
                 {sudahLunas ? 'Lunas semua!' : `Transfer ke ${pembayar.nama}, ya!`}
@@ -97,7 +91,8 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
               ) : null}
               <p className="mt-2 font-semibold break-words">
                 Total tagihan {formatRupiah(hitungTotal(tagihan).total)}
-                {tempat ? ` di ${tempat}` : ''}
+                {/* inline-block: nama tempatnya pindah baris utuh, tidak terpotong. */}{' '}
+                {tempat ? <span className="inline-block">di {tempat}</span> : null}
               </p>
               <p aria-live="polite" className="font-semibold empty:hidden">
                 {status.jenis === 'jalan' && status.lunas > 0
@@ -143,13 +138,13 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
                   </div>
                   <div className="flex min-h-11 items-center justify-between gap-3">
                     {wajib ? (
-                      <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold whitespace-nowrap">
+                      <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold whitespace-nowrap max-[359px]:gap-2 max-[359px]:text-sm">
                         <input
                           type="checkbox"
                           checked={sudah}
                           onChange={(e) => onLunas(b.orangId, e.target.checked ? b.total : null)}
                           aria-label={`${b.nama} udah transfer`}
-                          className="size-5 accent-aksen-teks"
+                          className="centang"
                         />
                         Udah transfer
                       </label>
@@ -195,17 +190,8 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
       </main>
 
       <div className="bilah max-w-2xl">
-        <div className="flex items-center justify-between gap-4">
-          {centangRincian}
-          <button
-            type="button"
-            className="tombol-teks -mr-2"
-            onClick={() => setLihatGambar(true)}
-          >
-            Buat gambar
-          </button>
-        </div>
-        <div className="mt-1 flex gap-2.5">
+        {centangRincian}
+        <div className="mt-1.5 flex items-center gap-2">
           <a
             href={tautanWhatsApp(buatRingkasan(tagihan, { tebal: true, rincian: pakaiRincian }))}
             target="_blank"
@@ -214,9 +200,33 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
           >
             Kirim ke WhatsApp
           </a>
-          <button type="button" aria-label="Salin ringkasan" className="tombol tombol-kedua px-5" onClick={salinRingkasan}>
-            {salin === 'berhasil' ? 'Tersalin' : 'Salin'}
-          </button>
+          <Alat
+            label="Gambar"
+            namaLengkap="Buat gambar"
+            onClick={() => setLihatGambar(true)}
+            ikon={
+              <>
+                <rect x="3.5" y="4" width="17" height="16" rx="3" />
+                <circle cx="9" cy="9.5" r="1.6" />
+                <path d="M4 17l4.5-4 3.5 3 3.5-3.5 4.5 4" />
+              </>
+            }
+          />
+          <Alat
+            label={salin === 'berhasil' ? 'Tersalin' : 'Salin'}
+            namaLengkap="Salin ringkasan"
+            onClick={salinRingkasan}
+            ikon={
+              salin === 'berhasil' ? (
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              ) : (
+                <>
+                  <rect x="8.5" y="8.5" width="12" height="12" rx="2.5" />
+                  <path d="M15.5 5.5V5A1.5 1.5 0 0 0 14 3.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h.5" />
+                </>
+              )
+            }
+          />
         </div>
         <p role="status" className="sr-only">
           {salin === 'berhasil' ? 'Ringkasan tersalin' : ''}

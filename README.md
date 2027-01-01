@@ -24,7 +24,7 @@ Lewat situs:
 
 Atau lewat terminal: `npx vercel --prod`.
 
-Tidak ada environment variable yang perlu diisi.
+Tidak ada environment variable yang perlu diisi. Alamat gambar pratinjau link (`public/pratinjau.jpg`) terisi sendiri dari Vercel; di tempat lain, isi `SITUS=https://alamatmu` waktu build.
 
 ## Cara hitung
 

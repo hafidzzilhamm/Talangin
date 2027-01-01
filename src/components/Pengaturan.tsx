@@ -35,7 +35,7 @@ export function Pengaturan({ teman, onLupakan, onTutup }: Props) {
                   pasangTema(id)
                   simpanTema(id)
                 }}
-                className="size-5 accent-aksen-teks outline-none"
+                className="bulatan outline-none"
               />
               <span className="flex-1 font-semibold">{nama}</span>
               <span

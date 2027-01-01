@@ -47,7 +47,7 @@ export function Pembayar({ orang, pembayar, peringatkan, onPilih, onRekening }: 
       {pembayar ? (
         <div className="mt-4">
           <label htmlFor="rekening" className="font-semibold break-words">
-            Rekening atau e-wallet {pembayar.nama} (opsional)
+            Rekening atau e-wallet {pembayar.nama}
           </label>
           <textarea
             id="rekening"

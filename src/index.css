@@ -569,6 +569,81 @@
   }
 }
 
+/* Kotak centang: melesak saat kosong, menggembung warna aksen saat dicentang. */
+@utility centang {
+  position: relative;
+  width: 1.625rem;
+  height: 1.625rem;
+  flex-shrink: 0;
+  appearance: none;
+  cursor: pointer;
+  border-radius: 0.5625rem;
+  background: var(--lekuk);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--redup) 60%, transparent),
+    var(--cekung);
+  transition: background 160ms;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--di-aksen);
+    clip-path: polygon(23% 51%, 33% 41%, 44% 53%, 68% 28%, 78% 38%, 44% 73%);
+    scale: 0;
+    transition: scale 260ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+
+  &:checked {
+    background: var(--aksen);
+    box-shadow:
+      0 4px 7px -2px color-mix(in srgb, var(--aksen) 55%, transparent),
+      inset 0 -3px 4px rgb(0 0 0 / 0.16),
+      inset 0 2px 3px var(--kilap-aksen);
+
+    &::before {
+      scale: 1.15;
+    }
+  }
+}
+
+/* Pilihan bulat, dengan bola warna aksen saat dipilih. */
+@utility bulatan {
+  display: grid;
+  width: 1.625rem;
+  height: 1.625rem;
+  flex-shrink: 0;
+  place-items: center;
+  appearance: none;
+  cursor: pointer;
+  border-radius: 999px;
+  background: var(--lekuk);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--redup) 60%, transparent),
+    var(--cekung);
+
+  &::before {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    background: var(--aksen);
+    box-shadow:
+      inset 0 -2px 3px rgb(0 0 0 / 0.16),
+      inset 0 2px 2px var(--kilap-aksen);
+    scale: 0;
+    transition: scale 260ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+
+  &:checked {
+    background: var(--lekuk-dalam);
+
+    &::before {
+      scale: 1;
+    }
+  }
+}
+
 @utility tombol-teks {
   display: inline-flex;
   min-height: 2.75rem;

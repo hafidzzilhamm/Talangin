@@ -127,6 +127,12 @@ describe('ringkasan', () => {
     )
   })
 
+  it('rincian menyediakan nama item tanpa keterangan pembagian, untuk gambar', () => {
+    const tagihan = contohBrief({ item: [item('Es teh', 5_000, ['andi', 'budi'], 2)] })
+    const [es] = rincianOrang(hitungPembagian(tagihan)[0]!, tagihan)
+    expect(es).toMatchObject({ label: 'Es teh (dibagi 2)', nama: 'Es teh', nilai: 5_000 })
+  })
+
   it('label item menyebut porsi hanya kalau tidak sama rata', () => {
     const dasar = { itemId: 'x', nama: 'Es teh', nilai: 0 }
     expect(labelItem({ ...dasar, dibagi: 1, porsi: 4, totalPorsi: 4 })).toBe('Es teh')

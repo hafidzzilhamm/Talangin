@@ -20,6 +20,8 @@ export interface BarisRincian {
   /** Unik di satu orang. */
   id: string
   label: string
+  /** Label tanpa keterangan pembagiannya. */
+  nama: string
   nilai: number
 }
 
@@ -29,14 +31,13 @@ export function rincianOrang(
   { diskon, service, pajak }: Pick<Tagihan, 'diskon' | 'service' | 'pajak'>,
 ): BarisRincian[] {
   if (bagian.item.length === 0) return []
+  const biaya = (id: string, label: string, nilai: number) => ({ id, label, nama: label, nilai })
   const labelDiskon = diskon.jenis === 'persen' ? `Diskon ${formatPersen(diskon.nilai)}%` : 'Diskon'
   return [
-    ...bagian.item.map((i) => ({ id: i.itemId, label: labelItem(i), nilai: i.nilai })),
-    ...(diskon.nilai > 0 ? [{ id: 'diskon', label: labelDiskon, nilai: -bagian.diskon }] : []),
-    ...(service > 0
-      ? [{ id: 'service', label: `Service ${formatPersen(service)}%`, nilai: bagian.service }]
-      : []),
-    ...(pajak > 0 ? [{ id: 'pajak', label: `Pajak ${formatPersen(pajak)}%`, nilai: bagian.pajak }] : []),
+    ...bagian.item.map((i) => ({ id: i.itemId, label: labelItem(i), nama: i.nama, nilai: i.nilai })),
+    ...(diskon.nilai > 0 ? [biaya('diskon', labelDiskon, -bagian.diskon)] : []),
+    ...(service > 0 ? [biaya('service', `Service ${formatPersen(service)}%`, bagian.service)] : []),
+    ...(pajak > 0 ? [biaya('pajak', `Pajak ${formatPersen(pajak)}%`, bagian.pajak)] : []),
   ]
 }
 
