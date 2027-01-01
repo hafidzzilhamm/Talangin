@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { cetak } from '../lib/cetak'
 import { formatAngka, formatRupiah } from '../lib/format'
+import { gayaGulir } from '../lib/gulir'
 import { hitungPembagian, hitungTotal } from '../lib/hitung'
 import { buatRingkasan, buatTagih, rincianOrang, tautanWhatsApp, urutkanHasil } from '../lib/ringkasan'
 import { statusTagihan } from '../lib/riwayat'
 import type { Orang, Tagihan } from '../types'
-import { LembarCetak } from './LembarCetak'
+import { DialogGambar } from './DialogGambar'
 import { StrukLunas } from './Logo'
 import { Pesan } from './Pesan'
 import { Piring } from './Piring'
@@ -21,7 +21,7 @@ interface Props {
 
 export function Hasil({ tagihan, pembayar, onLunas }: Props) {
   const [salin, setSalin] = useState<'diam' | 'berhasil' | 'gagal'>('diam')
-  const [gagalCetak, setGagalCetak] = useState(false)
+  const [lihatGambar, setLihatGambar] = useState(false)
   /** Id orang yang rinciannya dibuka. */
   const [terbuka, setTerbuka] = useState<string[]>([])
   const [pakaiRincian, setPakaiRincian] = useState(false)
@@ -41,8 +41,7 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
   useEffect(() => {
     // Orang terakhir baru saja ditandai: perlihatkan capnya, yang ada di atas.
     if (sudahLunas && !tadiLunas.current) {
-      const halus = !matchMedia('(prefers-reduced-motion: reduce)').matches
-      window.scrollTo({ top: 0, behavior: halus ? 'smooth' : 'auto' })
+      window.scrollTo({ top: 0, behavior: gayaGulir() })
     }
     tadiLunas.current = sudahLunas
   }, [sudahLunas])
@@ -62,11 +61,21 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
     }
   }
 
+  const centangRincian = (
+    <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold">
+      <input
+        type="checkbox"
+        checked={pakaiRincian}
+        onChange={(e) => setPakaiRincian(e.target.checked)}
+        className="size-5 accent-aksen-teks"
+      />
+      Sertakan rincian
+    </label>
+  )
+
   return (
     <>
-      <LembarCetak tagihan={tagihan} pembayar={pembayar} bagian={bagian} rincian={pakaiRincian} />
-
-      <header className="mx-auto max-w-2xl tepi pt-[calc(env(safe-area-inset-top)+0.5rem)] print:hidden">
+      <header className="mx-auto max-w-2xl tepi pt-[calc(env(safe-area-inset-top)+0.5rem)]">
         <div className="rounded-[2.25rem] bg-aksen px-5.5 pt-2.5 pb-6.5 text-di-aksen shadow-timbul-aksen">
           <nav className="-mx-2 flex justify-between gap-4">
             <a href="#isi" className={TAUTAN}>
@@ -112,7 +121,7 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl tepi pb-48 print:hidden">
+      <main className="mx-auto max-w-2xl tepi pb-48">
         <ul>
           {bagian.map((b) => {
             const wajib = b.orangId !== pembayar.id && b.total > 0
@@ -185,26 +194,15 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
         </ul>
       </main>
 
-      <div className="bilah max-w-2xl print:hidden">
+      <div className="bilah max-w-2xl">
         <div className="flex items-center justify-between gap-4">
-          <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold">
-            <input
-              type="checkbox"
-              checked={pakaiRincian}
-              onChange={(e) => setPakaiRincian(e.target.checked)}
-              className="size-5 accent-aksen-teks"
-            />
-            Sertakan rincian
-          </label>
+          {centangRincian}
           <button
             type="button"
             className="tombol-teks -mr-2"
-            onClick={() => {
-              setGagalCetak(false)
-              cetak(() => setGagalCetak(true))
-            }}
+            onClick={() => setLihatGambar(true)}
           >
-            Cetak
+            Buat gambar
           </button>
         </div>
         <div className="mt-1 flex gap-2.5">
@@ -226,10 +224,18 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
         <Pesan>
           {salin === 'gagal' ? 'Belum tersalin. Izinkan akses papan klip di browser, lalu coba lagi.' : null}
         </Pesan>
-        <Pesan>
-          {gagalCetak ? 'Cetak nggak bisa dibuka di sini. Buka Talangin di Chrome atau Safari, lalu coba lagi.' : null}
-        </Pesan>
       </div>
+
+      {lihatGambar ? (
+        <DialogGambar
+          tagihan={tagihan}
+          pembayar={pembayar}
+          rincian={pakaiRincian}
+          onTutup={() => setLihatGambar(false)}
+        >
+          {centangRincian}
+        </DialogGambar>
+      ) : null}
     </>
   )
 }

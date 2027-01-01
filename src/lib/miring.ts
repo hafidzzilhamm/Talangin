@@ -1,5 +1,12 @@
 import type { Tulisan } from './struk'
 
+export type Kotak = Omit<Tulisan, 'teks'>
+
+interface Ukuran {
+  width: number
+  height: number
+}
+
 /** Sekitar 35 derajat. Lebih dari itu, tulisan di fotonya memang tidak dibaca. */
 const MIRING_MAKS = 0.7
 const LANGKAH = 0.01
@@ -55,4 +62,22 @@ export function ukurKemiringan(
     if (sisa <= 0) return s.miring
   }
   return 0
+}
+
+/**
+ * Memindahkan kotak dari foto yang sudah diputar ke posisinya di foto asli. Kotaknya dikembalikan
+ * tegak; untuk menempel di tulisannya, putar sebesar -sudut pada titik tengahnya.
+ */
+export function kotakDiAsli(kotak: Kotak[], sudut: number, putaran: Ukuran, asli: Ukuran): Kotak[] {
+  const [sin, cos] = [Math.sin(sudut), Math.cos(sudut)]
+  return kotak.map(({ x, y, lebar, tinggi }) => {
+    const dx = x + lebar / 2 - putaran.width / 2
+    const dy = y + tinggi / 2 - putaran.height / 2
+    return {
+      x: asli.width / 2 + dx * cos + dy * sin - lebar / 2,
+      y: asli.height / 2 - dx * sin + dy * cos - tinggi / 2,
+      lebar,
+      tinggi,
+    }
+  })
 }

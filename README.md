@@ -52,15 +52,16 @@ Semuanya di localStorage browser, jadi tidak pindah ke perangkat lain dan hilang
 - `src/sw/sw.js` menyimpan berkas aplikasi, dengan daftar yang diisi otomatis waktu build. Halamannya tetap diambil dari internet dulu, jadi versi baru langsung kepakai.
 - Pembaca struk baru tersimpan setelah **Foto struk** dipakai sekali saat ada internet.
 
-## Cetak
+## Gambar tagihan
 
-Tombol **Cetak** di halaman hasil membuka jendela cetak browser, yang juga bisa menyimpan PDF. Lembarnya ada di `LembarCetak.tsx`. Rinciannya ikut kalau **Sertakan rincian** dicentang.
+Tombol **Buat gambar** di halaman hasil membuat PNG dengan gaya dan tema yang sedang dipakai, buat dibagikan atau disimpan. Dilukis di kanvas oleh `src/lib/gambarTagihan.ts`, jadi kalau bayangan di `src/index.css` diubah, yang di sana ikut disesuaikan. Rinciannya ikut kalau **Sertakan rincian** dicentang.
 
 ## Foto struk
 
 Tombol **Foto struk** mengisi item, diskon, service, dan pajak dari foto. Fotonya tidak pernah dikirim ke mana pun.
 
 - Pembacanya [PP-OCRv6 tiny](https://github.com/PaddlePaddle/PaddleOCR) (Apache-2.0) lewat `ppu-paddle-ocr` dan `onnxruntime-web`, jalan di Web Worker. Berkasnya sekitar 10 MB dan baru diunduh saat tombolnya dipakai.
+- Selama dibaca, bilah persen dan stabilo di fotonya mengikuti kemajuan aslinya dari worker.
 - Alurnya: luruskan foto (`miring.ts`), baca tulisan (`struk.worker.ts`), susun jadi baris lalu kenali isinya (`struk.ts`).
 - Hasilnya bisa salah, jadi totalnya dicocokkan dengan total di struk. Kalau beda, muncul peringatan.
 - Foto miring sampai sekitar 35 derajat diluruskan otomatis. Struk tulisan tangan dan foto yang terbalik atau menyamping belum didukung.
@@ -74,7 +75,7 @@ src/components/   tampilan
 src/index.css     warna tiap tema dan gaya dasar
 ```
 
-Logo digambar di tiga tempat dengan bentuk yang sama: `src/components/Logo.tsx`, `public/favicon.svg`, dan layar pembuka di `index.html`.
+Logo digambar di tiga tempat dengan bentuk yang sama: `src/lib/bentukLogo.ts`, `public/favicon.svg`, dan layar pembuka di `index.html`.
 
 Gayanya tanah liat (claymorphism): yang bisa diketuk memakai bayangan `timbul`, wadahnya memakai `cekung`. Keduanya didefinisikan di `src/index.css` dan ikut warna tema. Font: Fredoka dan Nunito.
 
