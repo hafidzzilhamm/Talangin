@@ -2,6 +2,11 @@
 @import '@fontsource/lilita-one/400.css';
 @import '@fontsource-variable/plus-jakarta-sans/wght.css';
 
+/* Sobekan di logo. Lebih pekat dari --awas di mode terang, supaya tidak pucat di latar muda. */
+[data-tema] {
+  --sobekan: #ffb81c;
+}
+
 /*
  * Warna tiap tema. Atribut data-tema dipasang di <html>, dan juga di contoh
  * warna pada Pengaturan supaya tiap contoh memakai warnanya sendiri.
@@ -77,6 +82,10 @@
 }
 
 @media (prefers-color-scheme: dark) {
+  [data-tema] {
+    --sobekan: var(--awas);
+  }
+
   [data-tema='safir'] {
     --latar: #10182b;
     --lapis: #1b2640;
@@ -214,8 +223,7 @@
 }
 
 /*
- * Layar pembuka: piring utuh dipotong jadi tiga oleh huruf T.
- * Potongan atas menyala terakhir, itu yang nalangin.
+ * Layar pembuka: struk berbentuk T tercetak keluar, lalu ujungnya tersobek jadi bagian satu orang.
  */
 #pembuka {
   position: fixed;
@@ -235,39 +243,26 @@
   }
 
   svg {
-    width: 8.5rem;
-    animation: piring-datang 320ms ease-out backwards;
+    width: 9rem;
+    overflow: visible;
+    animation: tercetak 460ms 60ms ease-out backwards;
   }
 
-  .piring {
+  .struk {
     fill: var(--di-aksen);
   }
 
-  .nalangin {
+  .sobekan {
     fill: var(--awas);
-    animation: menyala 260ms 700ms ease-out backwards;
+    transform: translate(2px, 0) rotate(-5deg);
+    transform-origin: 32px 50px;
+    animation: tersobek 340ms 620ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
   }
 
-  .bibir {
-    fill: none;
+  .tulisan {
     stroke: var(--aksen);
-    stroke-width: 1.75;
-  }
-
-  /* Potongannya sewarna latar, jadi terlihat seperti celah. */
-  .palang,
-  .tiang {
-    fill: var(--aksen);
-  }
-
-  .palang {
-    transform-origin: 32px 23px;
-    animation: potong-mendatar 200ms 380ms ease-out backwards;
-  }
-
-  .tiang {
-    transform-origin: 32px 26px;
-    animation: potong-turun 200ms 540ms ease-out backwards;
+    stroke-width: 5;
+    stroke-linecap: round;
   }
 
   p {
@@ -278,28 +273,21 @@
   }
 }
 
-@keyframes piring-datang {
+@keyframes tercetak {
   from {
-    opacity: 0;
-    transform: scale(0.8);
+    clip-path: inset(0 -20% 100%);
+  }
+
+  to {
+    clip-path: inset(0 -20% -20%);
   }
 }
 
-@keyframes potong-mendatar {
+/* Sebelum tersobek, potongannya menempel pas dan sewarna dengan struknya. */
+@keyframes tersobek {
   from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes potong-turun {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@keyframes menyala {
-  from {
-    opacity: 0;
+    fill: var(--di-aksen);
+    transform: translate(0, -7.2px);
   }
 }
 
