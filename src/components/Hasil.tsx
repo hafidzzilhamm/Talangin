@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { cetak } from '../lib/cetak'
 import { formatAngka, formatRupiah } from '../lib/format'
 import { hitungPembagian, hitungTotal } from '../lib/hitung'
 import { buatRingkasan, rincianOrang, tautanWhatsApp, urutkanHasil } from '../lib/ringkasan'
 import { statusTagihan } from '../lib/riwayat'
 import type { Orang, Tagihan } from '../types'
+import { LembarCetak } from './LembarCetak'
 import { Pesan } from './Pesan'
 import { Piring } from './Piring'
 
@@ -18,6 +20,7 @@ interface Props {
 
 export function Hasil({ tagihan, pembayar, onLunas }: Props) {
   const [salin, setSalin] = useState<'diam' | 'berhasil' | 'gagal'>('diam')
+  const [gagalCetak, setGagalCetak] = useState(false)
   /** Id orang yang rinciannya dibuka. */
   const [terbuka, setTerbuka] = useState<string[]>([])
   const [pakaiRincian, setPakaiRincian] = useState(false)
@@ -49,7 +52,9 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
 
   return (
     <>
-      <header className="bg-aksen pt-[env(safe-area-inset-top)] text-di-aksen">
+      <LembarCetak tagihan={tagihan} pembayar={pembayar} bagian={bagian} rincian={pakaiRincian} />
+
+      <header className="bg-aksen print:hidden pt-[env(safe-area-inset-top)] text-di-aksen">
         <div className="mx-auto max-w-2xl tepi pt-2 pb-5">
           <nav className="-mx-2 flex justify-between gap-4">
             <a href="#isi" className={TAUTAN}>
@@ -79,7 +84,7 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl tepi pt-1 pb-44">
+      <main className="mx-auto max-w-2xl tepi pt-1 pb-44 print:hidden">
         <ul>
           {bagian.map((b) => {
             const wajib = b.orangId !== pembayar.id && b.total > 0
@@ -152,17 +157,29 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
         </ul>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 border-t-2 border-garis bg-lapis">
+      <div className="fixed inset-x-0 bottom-0 border-t-2 border-garis bg-lapis print:hidden">
         <div className="mx-auto max-w-2xl tepi pt-1.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold">
-            <input
-              type="checkbox"
-              checked={pakaiRincian}
-              onChange={(e) => setPakaiRincian(e.target.checked)}
-              className="size-5 accent-aksen-teks"
-            />
-            Sertakan rincian tiap orang
-          </label>
+          <div className="flex items-center justify-between gap-4">
+            <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold">
+              <input
+                type="checkbox"
+                checked={pakaiRincian}
+                onChange={(e) => setPakaiRincian(e.target.checked)}
+                className="size-5 accent-aksen-teks"
+              />
+              Sertakan rincian
+            </label>
+            <button
+              type="button"
+              className="tombol-teks -mr-2"
+              onClick={() => {
+                setGagalCetak(false)
+                cetak(() => setGagalCetak(true))
+              }}
+            >
+              Cetak
+            </button>
+          </div>
           <div className="mt-1 flex gap-2.5">
             <a
               href={tautanWhatsApp(buatRingkasan(tagihan, { tebal: true, rincian: pakaiRincian }))}
@@ -181,6 +198,9 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
           </p>
           <Pesan>
             {salin === 'gagal' ? 'Belum tersalin. Izinkan akses papan klip di browser, lalu coba lagi.' : null}
+          </Pesan>
+          <Pesan>
+            {gagalCetak ? 'Cetak nggak bisa dibuka di sini. Buka Talangin di Chrome atau Safari, lalu coba lagi.' : null}
           </Pesan>
         </div>
       </div>

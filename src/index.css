@@ -81,7 +81,8 @@
   --di-awas: #5a1010;
 }
 
-@media (prefers-color-scheme: dark) {
+/* Hanya di layar: kertas selalu memakai warna terang. */
+@media screen and (prefers-color-scheme: dark) {
   [data-tema] {
     --sobekan: var(--awas);
   }
@@ -172,6 +173,10 @@
 
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --font-judul: 'Lilita One', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+}
+
+@page {
+  margin: 12mm;
 }
 
 @layer base {

@@ -45,6 +45,10 @@ Semuanya di localStorage browser, jadi tidak pindah ke perangkat lain dan hilang
 - Nama dan rekening diingat setelah dipakai (paling banyak 50), dan bisa dihapus di Pengaturan.
 - Tanda "Udah transfer" menyimpan nominalnya. Kalau tagihannya berubah, tandanya gugur.
 
+## Cetak
+
+Tombol **Cetak** di halaman hasil membuka jendela cetak browser, yang juga bisa menyimpan PDF. Lembarnya ada di `LembarCetak.tsx`. Rinciannya ikut kalau **Sertakan rincian** dicentang.
+
 ## Foto struk
 
 Tombol **Foto struk** mengisi item, diskon, service, dan pajak dari foto. Fotonya tidak pernah dikirim ke mana pun.

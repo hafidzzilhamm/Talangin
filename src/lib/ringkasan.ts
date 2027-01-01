@@ -39,6 +39,11 @@ export function rincianOrang(
   ]
 }
 
+export function keteranganOrang({ orangId, total }: BagianOrang, { pembayarId, lunas }: Tagihan): string | null {
+  if (orangId === pembayarId) return 'udah bayar duluan'
+  return total > 0 && lunas[orangId] === total ? 'udah transfer' : null
+}
+
 /**
  * `tebal` memakai *bintang*, format huruf tebal di WhatsApp.
  * `rincian` menambahkan item dan biaya di bawah tiap nama.
@@ -53,13 +58,8 @@ export function buatRingkasan(tagihan: Tagihan, { tebal = false, rincian = false
     `Total tagihan: ${formatRupiah(hitungTotal(tagihan).total)}`,
     '',
     ...bagian.flatMap((o, urutan) => {
-      const status =
-        o.orangId === pembayar?.id
-          ? ' (udah bayar duluan)'
-          : o.total > 0 && tagihan.lunas[o.orangId] === o.total
-            ? ' (udah transfer)'
-            : ''
-      const kepala = `- ${o.nama}: ${b(formatRupiah(o.total))}${status}`
+      const status = keteranganOrang(o, tagihan)
+      const kepala = `- ${o.nama}: ${b(formatRupiah(o.total))}${status ? ` (${status})` : ''}`
       if (!rincian) return [kepala]
       const isi = rincianOrang(o, tagihan).map((i) => `   ${i.label}: ${formatAngka(i.nilai)}`)
       return urutan < bagian.length - 1 ? [kepala, ...isi, ''] : [kepala, ...isi]
