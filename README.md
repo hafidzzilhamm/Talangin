@@ -59,7 +59,7 @@ Tombol **Buat gambar** di halaman hasil membuat PNG dengan gaya dan tema yang se
 
 ## Foto struk
 
-Tombol **Foto struk** mengisi item, diskon, service, dan pajak dari foto. Fotonya tidak pernah dikirim ke mana pun.
+Tombol **Foto struk** (kamera) dan **Dari galeri** mengisi item, diskon, service, dan pajak dari foto. Fotonya tidak pernah dikirim ke mana pun.
 
 - Pembacanya [PP-OCRv6 tiny](https://github.com/PaddlePaddle/PaddleOCR) (Apache-2.0) lewat `ppu-paddle-ocr` dan `onnxruntime-web`, jalan di Web Worker. Berkasnya sekitar 10 MB dan baru diunduh saat tombolnya dipakai.
 - Selama dibaca, bilah persen dan stabilo di fotonya mengikuti kemajuan aslinya dari worker.
