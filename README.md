@@ -66,4 +66,4 @@ Tidak ada environment variable yang perlu diisi. Alamat gambar pratinjau link (`
 
 ## Lisensi
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2027 Ahmad Hafidz Ilham
