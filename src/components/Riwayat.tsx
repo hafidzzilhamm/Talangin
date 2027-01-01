@@ -44,7 +44,8 @@ export function Riwayat({ riwayat, onBuka, onHapus }: Props) {
       ) : (
         <ul>
           {riwayat.map((t) => {
-            const nama = t.orang.map((o) => o.nama).join(', ') || 'Belum ada orangnya'
+            const siapa = t.orang.map((o) => o.nama).join(', ') || 'Belum ada orangnya'
+            const judulTagihan = t.tempat.trim() || siapa
             return (
               <li key={t.waktu} className="border-t-2 border-garis py-3">
                 <a
@@ -54,12 +55,17 @@ export function Riwayat({ riwayat, onBuka, onHapus }: Props) {
                 >
                   <span className="flex items-start justify-between gap-4">
                     <span translate="no" className="line-clamp-2 min-w-0 font-bold break-words">
-                      {nama}
+                      {judulTagihan}
                     </span>
                     <span className="shrink-0 font-judul text-lg leading-snug">
                       {biayaValid(t) ? formatRupiah(hitungTotal(t).total) : null}
                     </span>
                   </span>
+                  {judulTagihan === siapa ? null : (
+                    <span translate="no" className="mt-0.5 line-clamp-1 text-sm break-all">
+                      {siapa}
+                    </span>
+                  )}
                   <span className="mt-0.5 line-clamp-1 text-sm break-all text-redup">
                     {t.item.map((i) => i.nama).join(', ')}
                   </span>
@@ -73,7 +79,7 @@ export function Riwayat({ riwayat, onBuka, onHapus }: Props) {
                   </p>
                   <button
                     type="button"
-                    aria-label={`Hapus tagihan ${nama}, ${formatWaktu(t.waktu)}`}
+                    aria-label={`Hapus tagihan ${judulTagihan}, ${formatWaktu(t.waktu)}`}
                     className="tombol-teks -mr-2 text-sm"
                     onClick={() => onHapus(t)}
                   >

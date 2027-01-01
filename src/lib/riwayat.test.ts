@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { contohBrief, item, orang } from './contoh'
 import { bacaRiwayat, bacaTeman } from './penyimpanan'
 import { arsipkan, ingatTeman, RIWAYAT_MAKS, statusTagihan, TEMAN_MAKS } from './riwayat'
-import { aturPorsi, batasiPorsi, pilihSemua, tagihanKosong, tambahPorsi } from './tagihan'
+import { aturPorsi, batasiPorsi, itemBelumDipilih, pilihSemua, tagihanKosong, tambahPorsi } from './tagihan'
 
 describe('porsi', () => {
   const teh = item('Es teh', 8_000, [], 3)
@@ -32,6 +32,13 @@ describe('porsi', () => {
   it('jumlah item dikurangi, porsinya ikut turun', () => {
     expect(batasiPorsi({ ...teh, jumlah: 1, porsi: { andi: 3, budi: 1 } }).porsi).toEqual({ andi: 1, budi: 1 })
   })
+})
+
+it('itemBelumDipilih mencari ke bawah dulu, lalu memutar dari atas', () => {
+  const daftar = [item('A', 1, []), item('B', 1, ['andi']), item('C', 1, []), item('D', 1, ['andi'])]
+  const cari = (setelah?: string) => itemBelumDipilih(daftar, setelah)?.id
+  expect([cari(), cari('a'), cari('b'), cari('d'), cari('c')]).toEqual(['a', 'c', 'c', 'a', 'a'])
+  expect(itemBelumDipilih([item('A', 1, [])], 'a')).toBeUndefined()
 })
 
 describe('arsipkan', () => {
@@ -93,7 +100,7 @@ describe('ingatTeman', () => {
 
 describe('data tersimpan', () => {
   it('riwayat bolak-balik tanpa berubah, yang rusak dibuang', () => {
-    const tagihan = contohBrief({ waktu: 5, lunas: { budi: 63_525 } })
+    const tagihan = contohBrief({ waktu: 5, tempat: 'Warung', lunas: { budi: 63_525 } })
     expect(bacaRiwayat(JSON.stringify([tagihan, null, { waktu: 3 }, contohBrief()]))).toEqual([tagihan])
   })
 

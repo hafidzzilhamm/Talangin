@@ -12,11 +12,12 @@ import { Pembayar } from './components/Pembayar'
 import { Pengaturan } from './components/Pengaturan'
 import { Pesan } from './components/Pesan'
 import { Riwayat } from './components/Riwayat'
+import { TempatMakan } from './components/TempatMakan'
 import { useTagihan } from './hooks/useTagihan'
 import { formatRupiah, formatWaktu } from './lib/format'
 import { hitungSubtotal, hitungTotal } from './lib/hitung'
 import type { IsiStruk } from './lib/struk'
-import { cariPembayar, itemMilik } from './lib/tagihan'
+import { cariPembayar, itemBelumDipilih, itemMilik, jumlahPeserta } from './lib/tagihan'
 import { biayaValid, cekSiap, type Masalah } from './lib/validasi'
 import type { Orang } from './types'
 
@@ -48,7 +49,10 @@ export function App() {
   /** Hasil foto terakhir. Nomornya mengulang DaftarItem, supaya form yang terbuka ikut tertutup. */
   const [struk, setStruk] = useState({ nomor: 0, info: '' })
 
+  const [itemTerbuka, setItemTerbuka] = useState(() => itemBelumDipilih(tagihan.item)?.id ?? null)
+
   const pembayar = cariPembayar(tagihan)
+  const belumDipilih = tagihan.item.filter((i) => jumlahPeserta(i) === 0)
   const masalah: Masalah[] = [
     ...(draf.orang ? [{ target: 'nama-orang', pesan: 'Ada nama yang belum ditambahin.' }] : []),
     ...(draf.item ? [{ target: 'nama-item', pesan: 'Ada item yang belum disimpan.' }] : []),
@@ -60,7 +64,8 @@ export function App() {
   ) : null
 
   /** Bersihkan sisa tagihan sebelumnya: isian setengah jalan, peringatan, dan info struk. */
-  const segarkan = () => {
+  const segarkan = (dibuka: string | null = null) => {
+    setItemTerbuka(dibuka)
     setDraf({ orang: false, item: false })
     setDicoba(false)
     setStruk((s) => ({ ...s, info: '' }))
@@ -77,7 +82,7 @@ export function App() {
           riwayat={riwayat}
           onBuka={(t) => {
             aksi.bukaRiwayat(t)
-            segarkan()
+            segarkan(itemBelumDipilih(t.item)?.id)
           }}
           onHapus={(t) =>
             setKonfirmasi({
@@ -103,14 +108,18 @@ export function App() {
       location.hash = 'hasil'
       return
     }
-    setDicoba(true)
+    flushSync(() => {
+      setDicoba(true)
+      const item = belumDipilih.find((i) => pertama.target === `item-${i.id}`)
+      if (item) setItemTerbuka(item.id)
+    })
     bawaKe(pertama.target)
   }
 
   const pakaiStruk = (isi: IsiStruk) => {
     const terapkan = () => {
       flushSync(() => {
-        aksi.isiDariStruk(isi)
+        setItemTerbuka(aksi.isiDariStruk(isi))
         setDraf((d) => ({ ...d, item: false }))
         setDicoba(false)
         setStruk(({ nomor }) => ({
@@ -225,7 +234,10 @@ export function App() {
               key={struk.nomor}
               item={tagihan.item}
               orang={tagihan.orang}
-              onTambah={aksi.tambahItem}
+              terbuka={itemTerbuka}
+              onBuka={setItemTerbuka}
+              peringatkan={dicoba}
+              onTambah={(isi) => setItemTerbuka(aksi.tambahItem(isi))}
               onUbah={aksi.ubahItem}
               onTambahPorsi={aksi.tambahPorsi}
               onKurangiPorsi={aksi.kurangiPorsi}
@@ -276,6 +288,7 @@ export function App() {
               onPilih={(pembayarId) => aksi.ubah({ pembayarId })}
               onRekening={aksi.ubahRekening}
             />
+            <TempatMakan tempat={tagihan.tempat} onUbah={(tempat) => aksi.ubah({ tempat })} />
           </div>
         </main>
       </div>
@@ -288,6 +301,9 @@ export function App() {
               <p className="font-judul text-2xl leading-tight whitespace-nowrap">
                 {biayaValid(tagihan) ? formatRupiah(hitungTotal(tagihan).total) : 'Cek biaya dulu'}
               </p>
+              {belumDipilih.length > 0 && tagihan.orang.length > 0 ? (
+                <p className="text-sm font-semibold text-aksen-teks">{belumDipilih.length} item belum dipilih</p>
+              ) : null}
             </div>
             <button type="button" className="tombol tombol-utama shrink-0" onClick={lihatHasil}>
               Lihat hasil

@@ -1,5 +1,5 @@
 import type { Tagihan } from '../types'
-import { formatRupiah } from './format'
+import { formatAngka, formatPersen, formatRupiah } from './format'
 import { hitungPembagian, hitungTotal, type BagianItem, type BagianOrang } from './hitung'
 import { cariPembayar } from './tagihan'
 
@@ -15,24 +15,54 @@ export function labelItem({ nama, dibagi, porsi, totalPorsi }: BagianItem): stri
   return porsi * dibagi === totalPorsi ? `${nama} (dibagi ${dibagi})` : `${nama} (${porsi} dari ${totalPorsi} porsi)`
 }
 
-/** `tebal` memakai *bintang*, format huruf tebal di WhatsApp. */
-export function buatRingkasan(tagihan: Tagihan, { tebal = false } = {}): string {
+export interface BarisRincian {
+  /** Unik di satu orang. */
+  id: string
+  label: string
+  nilai: number
+}
+
+/** Item lalu biaya tambahan seseorang. Jumlah semua barisnya sama dengan total orang itu. */
+export function rincianOrang(
+  bagian: BagianOrang,
+  { diskon, service, pajak }: Pick<Tagihan, 'diskon' | 'service' | 'pajak'>,
+): BarisRincian[] {
+  if (bagian.item.length === 0) return []
+  const labelDiskon = diskon.jenis === 'persen' ? `Diskon ${formatPersen(diskon.nilai)}%` : 'Diskon'
+  return [
+    ...bagian.item.map((i) => ({ id: i.itemId, label: labelItem(i), nilai: i.nilai })),
+    ...(diskon.nilai > 0 ? [{ id: 'diskon', label: labelDiskon, nilai: -bagian.diskon }] : []),
+    ...(service > 0
+      ? [{ id: 'service', label: `Service ${formatPersen(service)}%`, nilai: bagian.service }]
+      : []),
+    ...(pajak > 0 ? [{ id: 'pajak', label: `Pajak ${formatPersen(pajak)}%`, nilai: bagian.pajak }] : []),
+  ]
+}
+
+/**
+ * `tebal` memakai *bintang*, format huruf tebal di WhatsApp.
+ * `rincian` menambahkan item dan biaya di bawah tiap nama.
+ */
+export function buatRingkasan(tagihan: Tagihan, { tebal = false, rincian = false } = {}): string {
   const b = (teks: string) => (tebal ? `*${teks}*` : teks)
   const pembayar = cariPembayar(tagihan)
   const bagian = urutkanHasil(hitungPembagian(tagihan), tagihan.pembayarId)
 
   const baris = [
-    b('Patungan makan'),
+    b(tagihan.tempat.trim() ? `Patungan makan di ${tagihan.tempat.trim()}` : 'Patungan makan'),
     `Total tagihan: ${formatRupiah(hitungTotal(tagihan).total)}`,
     '',
-    ...bagian.map((o) => {
+    ...bagian.flatMap((o, urutan) => {
       const status =
         o.orangId === pembayar?.id
           ? ' (udah bayar duluan)'
           : o.total > 0 && tagihan.lunas[o.orangId] === o.total
             ? ' (udah transfer)'
             : ''
-      return `- ${o.nama}: ${b(formatRupiah(o.total))}${status}`
+      const kepala = `- ${o.nama}: ${b(formatRupiah(o.total))}${status}`
+      if (!rincian) return [kepala]
+      const isi = rincianOrang(o, tagihan).map((i) => `   ${i.label}: ${formatAngka(i.nilai)}`)
+      return urutan < bagian.length - 1 ? [kepala, ...isi, ''] : [kepala, ...isi]
     }),
   ]
   if (pembayar) {

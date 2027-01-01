@@ -23,6 +23,8 @@ export interface Diskon {
 export type Teman = Pick<Orang, 'nama' | 'rekening'>
 
 export interface Tagihan {
+  /** Nama tempat makan, boleh kosong. */
+  tempat: string
   orang: Orang[]
   item: Item[]
   diskon: Diskon

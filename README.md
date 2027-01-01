@@ -40,6 +40,7 @@ Satu item bisa dibagi tidak rata. Porsi tiap orang jadi bobot pembagiannya, misa
 
 Semuanya di localStorage browser, jadi tidak pindah ke perangkat lain dan hilang kalau data browser dihapus.
 
+- Nama tempat makan (opsional) jadi judul tagihan di riwayat dan ikut di pesan WhatsApp.
 - Tagihan yang sudah punya item masuk riwayat saat diganti tagihan lain (paling banyak 200).
 - Nama dan rekening diingat setelah dipakai (paling banyak 50), dan bisa dihapus di Pengaturan.
 - Tanda "Udah transfer" menyimpan nominalnya. Kalau tagihannya berubah, tandanya gugur.

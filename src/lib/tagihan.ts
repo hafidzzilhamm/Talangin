@@ -1,6 +1,7 @@
 import type { Item, Orang, Tagihan } from '../types'
 
 export const tagihanKosong = (): Tagihan => ({
+  tempat: '',
   orang: [],
   item: [],
   diskon: { jenis: 'rp', nilai: 0 },
@@ -66,6 +67,14 @@ export const tandaiLunas = (tagihan: Tagihan, orangId: string, nominal: number |
   lunas:
     nominal === null ? tanpa(tagihan.lunas, orangId) : { ...tagihan.lunas, [orangId]: nominal },
 })
+
+/** Item berikutnya yang belum ada pesertanya, mulai setelah `setelah` lalu memutar dari atas. */
+export function itemBelumDipilih(item: Item[], setelah?: string): Item | undefined {
+  const mulai = item.findIndex((i) => i.id === setelah) + 1
+  return [...item.slice(mulai), ...item.slice(0, mulai)].find(
+    (i) => i.id !== setelah && jumlahPeserta(i) === 0,
+  )
+}
 
 export const cariPembayar = (tagihan: Tagihan): Orang | undefined =>
   tagihan.orang.find((o) => o.id === tagihan.pembayarId)

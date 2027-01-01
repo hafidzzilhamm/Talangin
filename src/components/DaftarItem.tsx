@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import type { IsiItem } from '../hooks/useTagihan'
 import { formatAngka } from '../lib/format'
-import { jumlahPeserta } from '../lib/tagihan'
+import { itemBelumDipilih, jumlahPeserta } from '../lib/tagihan'
 import type { Item, Orang } from '../types'
 import { FormItem } from './FormItem'
 import { Pesan } from './Pesan'
@@ -11,6 +11,11 @@ import { Piring } from './Piring'
 interface Props {
   item: Item[]
   orang: Orang[]
+  /** Id item yang pilihannya terbuka. Yang lain diringkas jadi satu baris. */
+  terbuka: string | null
+  onBuka: (id: string | null) => void
+  /** "Lihat hasil" sudah dicoba, jadi yang belum dipilih perlu ditandai. */
+  peringatkan: boolean
   onTambah: (isi: IsiItem) => void
   onUbah: (id: string, isi: IsiItem) => void
   onHapus: (item: Item) => void
@@ -39,9 +44,19 @@ function keterangan({ harga, jumlah, porsi: pembagian }: Item) {
   return `${porsi}, dibagi ${peserta.length} jadi ${kira}${formatAngka(Math.floor(total / peserta.length))} per orang`
 }
 
+function siapaIkut(item: Item, orang: Orang[]): string {
+  const ikut = orang.filter((o) => item.porsi[o.id])
+  if (ikut.length === 0) return 'Belum dipilih'
+  if (ikut.length === 1) return ikut[0]!.nama
+  return ikut.length === orang.length ? 'Semua' : `${ikut.length} orang`
+}
+
 export function DaftarItem({
   item,
   orang,
+  terbuka,
+  onBuka,
+  peringatkan,
   onTambah,
   onUbah,
   onHapus,
@@ -56,14 +71,25 @@ export function DaftarItem({
   const [form, setForm] = useState<string | null>(null)
   const idForm = item.some((i) => i.id === form) ? form : item.length === 0 || form === 'baru' ? 'baru' : null
 
-  /** Petunjuk porsi cukup sekali, di item pertama yang jumlahnya lebih dari satu. */
-  const contohPorsi = orang.length > 1 ? item.find((i) => i.jumlah > 1)?.id : undefined
-
   const daftar = useRef<HTMLUListElement>(null)
+
+  const berikutnya = terbuka === null ? undefined : itemBelumDipilih(item, terbuka)
 
   const buka = (id: string | null) => {
     setForm(id)
     onDraf(false)
+  }
+
+  /**
+   * Membuka item lain menutup yang sekarang, sehingga isi halaman bergeser. Halamannya digulir
+   * supaya item yang baru dibuka muncul di `tinggi`, tepat di bawah jari.
+   */
+  const pindah = (id: string | null, diketuk: string, tinggi: number) => {
+    flushSync(() => onBuka(id))
+    const judul = document.getElementById(`judul-${id ?? diketuk}`)
+    if (!judul) return
+    window.scrollBy(0, judul.getBoundingClientRect().top - tinggi)
+    judul.focus({ preventScroll: true })
   }
 
   return (
@@ -76,9 +102,9 @@ export function DaftarItem({
       {item.length === 0 ? <p className="mt-3 mb-4 text-sm text-redup">Atau isi satu-satu di bawah.</p> : null}
 
       {item.length > 0 ? (
-        <ul ref={daftar} className="mt-4">
+        <ul ref={daftar} className="mt-4 [overflow-anchor:none]">
           {item.map((i) => (
-            <li key={i.id} id={`item-${i.id}`} className="border-t-2 border-garis py-4">
+            <li key={i.id} id={`item-${i.id}`} className={`border-t-2 border-garis ${idForm === i.id ? 'py-4' : ''}`}>
               {idForm === i.id ? (
                 <FormItem
                   awal={{ nama: i.nama, harga: i.harga, jumlah: i.jumlah }}
@@ -93,92 +119,149 @@ export function DaftarItem({
                 />
               ) : (
                 <>
-                  <div className="flex items-start justify-between gap-4 font-bold">
-                    <h3 className="min-w-0 break-words">{i.nama}</h3>
-                    <span>{formatAngka(i.harga * i.jumlah)}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="min-w-0 text-sm text-redup">{keterangan(i)}</p>
+                  <h3>
                     <button
+                      id={`judul-${i.id}`}
                       type="button"
-                      aria-label={`Ubah ${i.nama}`}
-                      className="tombol-teks -mr-2 text-sm"
-                      onClick={() => buka(i.id)}
+                      aria-expanded={i.id === terbuka}
+                      onClick={(e) =>
+                        pindah(
+                          i.id === terbuka ? null : i.id,
+                          i.id,
+                          e.currentTarget.getBoundingClientRect().top,
+                        )
+                      }
+                      className="group flex min-h-13 w-full items-center gap-3 rounded-lg py-2 text-left font-bold outline-offset-0"
                     >
-                      Ubah
+                      <span className={`min-w-0 flex-1 break-words ${i.id === terbuka ? '' : 'line-clamp-2'}`}>
+                        {i.nama}
+                      </span>
+                      {i.id === terbuka ? null : (
+                        <span
+                          className={`max-w-28 shrink-0 truncate text-sm ${
+                            jumlahPeserta(i) > 0 ? 'font-normal text-redup' : 'font-semibold text-aksen-teks'
+                          }`}
+                        >
+                          {siapaIkut(i, orang)}
+                        </span>
+                      )}
+                      <span className="shrink-0">{formatAngka(i.harga * i.jumlah)}</span>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 12 12"
+                        className="-ml-1 size-3 shrink-0 text-redup transition-[rotate] group-aria-expanded:rotate-180"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M2 4l4 4 4-4" />
+                      </svg>
                     </button>
-                  </div>
-                  {orang.length > 0 ? (
-                    <div role="group" aria-label={`Yang ikut ${i.nama}`} className="-mx-2 flex flex-wrap gap-y-2">
-                      {orang.length > 1 ? (
+                  </h3>
+                  {i.id === terbuka ? (
+                    <div className="pb-4">
+                      <div className="flex items-center justify-between gap-4">
+                        <p className="min-w-0 text-sm text-redup">{keterangan(i)}</p>
                         <button
                           type="button"
-                          aria-pressed={jumlahPeserta(i) === orang.length}
-                          onClick={() => onSemua(i.id)}
-                          className="group flex w-16 flex-col items-center gap-1 rounded-xl py-1 text-aksen-teks hover:bg-lapis"
+                          aria-label={`Ubah ${i.nama}`}
+                          className="tombol-teks -mr-2 text-sm"
+                          onClick={() => buka(i.id)}
                         >
-                          <span
-                            aria-hidden="true"
-                            className="grid size-12 place-items-center rounded-full border-[2.5px] border-dashed border-current group-aria-pressed:border-solid"
-                          >
-                            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M2.5 12.5l4.5 4.500L15.5 8M11.5 16l1 1L21.5 8" />
-                            </svg>
-                          </span>
-                          <span className="text-xs font-semibold">Semua</span>
+                          Ubah
                         </button>
-                      ) : null}
-                      {orang.map((o) => {
-                        const porsi = i.porsi[o.id] ?? 0
-                        const hitungPorsi = i.jumlah > 1 && porsi > 0
-                        return (
-                          <div key={o.id} className="relative w-16">
+                      </div>
+                      {orang.length > 0 ? (
+                        <div role="group" aria-label={`Yang ikut ${i.nama}`} className="-mx-2 flex flex-wrap gap-y-2">
+                          {orang.length > 1 ? (
                             <button
                               type="button"
-                              aria-pressed={porsi > 0}
-                              onClick={() => onTambahPorsi(i.id, o.id)}
-                              className="flex w-full flex-col items-center gap-1 rounded-xl py-1 hover:bg-lapis"
+                              aria-pressed={jumlahPeserta(i) === orang.length}
+                              onClick={() => onSemua(i.id)}
+                              className="group flex w-16 flex-col items-center gap-1 rounded-xl py-1 text-aksen-teks hover:bg-lapis"
                             >
-                              <Piring nama={o.nama} terisi={porsi > 0} />
-                              <span className="w-full px-0.5 text-center text-xs font-semibold">
-                                <span translate="no" className="block truncate">
-                                  {o.nama}
-                                </span>
-                                {hitungPorsi ? <span className="block text-redup">{porsi} porsi</span> : null}
-                              </span>
-                            </button>
-                            {hitungPorsi ? (
-                              <button
-                                type="button"
-                                aria-label={`Kurangi porsi ${o.nama}`}
-                                onClick={() => onKurangiPorsi(i.id, o.id)}
-                                className="group absolute -top-1.5 -right-1 grid size-8 place-items-center rounded-full"
+                              <span
+                                aria-hidden="true"
+                                className="grid size-12 place-items-center rounded-full border-[2.5px] border-dashed border-current group-aria-pressed:border-solid"
                               >
-                                <span
-                                  aria-hidden="true"
-                                  className="grid size-6 place-items-center rounded-full border-2 border-latar bg-redup text-latar group-hover:bg-tinta"
+                                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M2.5 12.5l4.5 4.500L15.5 8M11.5 16l1 1L21.5 8" />
+                                </svg>
+                              </span>
+                              <span className="text-xs font-semibold">Semua</span>
+                            </button>
+                          ) : null}
+                          {orang.map((o) => {
+                            const porsi = i.porsi[o.id] ?? 0
+                            const hitungPorsi = i.jumlah > 1 && porsi > 0
+                            return (
+                              <div key={o.id} className="relative w-16">
+                                <button
+                                  type="button"
+                                  aria-pressed={porsi > 0}
+                                  onClick={() => onTambahPorsi(i.id, o.id)}
+                                  className="flex w-full flex-col items-center gap-1 rounded-xl py-1 hover:bg-lapis"
                                 >
-                                  <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                                    <path d="M2 6h8" />
-                                  </svg>
-                                </span>
-                              </button>
-                            ) : null}
-                          </div>
-                        )
-                      })}
+                                  <Piring nama={o.nama} terisi={porsi > 0} />
+                                  <span className="w-full px-0.5 text-center text-xs font-semibold">
+                                    <span translate="no" className="block truncate">
+                                      {o.nama}
+                                    </span>
+                                    {hitungPorsi ? <span className="block text-redup">{porsi} porsi</span> : null}
+                                  </span>
+                                </button>
+                                {hitungPorsi ? (
+                                  <button
+                                    type="button"
+                                    aria-label={`Kurangi porsi ${o.nama}`}
+                                    onClick={() => onKurangiPorsi(i.id, o.id)}
+                                    className="group absolute -top-1.5 -right-1 grid size-8 place-items-center rounded-full"
+                                  >
+                                    <span
+                                      aria-hidden="true"
+                                      className="grid size-6 place-items-center rounded-full border-2 border-latar bg-redup text-latar group-hover:bg-tinta"
+                                    >
+                                      <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                                        <path d="M2 6h8" />
+                                      </svg>
+                                    </span>
+                                  </button>
+                                ) : null}
+                              </div>
+                            )
+                          })}
+                        </div>
+                      ) : null}
+                      {orang.length === 0 ? (
+                        <p className="text-sm text-redup">Tambah orangnya dulu di atas, baru pilih siapa yang ikut.</p>
+                      ) : null}
+                      {i.jumlah > 1 && orang.length > 1 ? (
+                        <p className="mt-1 text-sm text-redup">Ada yang ambil lebih? Ketuk lagi piringnya buat nambah porsi.</p>
+                      ) : null}
+                      <Pesan>
+                        {peringatkan && orang.length > 0 && jumlahPeserta(i) === 0
+                          ? 'Belum ada yang ikut item ini. Pilih orangnya dulu.'
+                          : null}
+                      </Pesan>
+                      {berikutnya && jumlahPeserta(i) > 0 ? (
+                        <button
+                          type="button"
+                          className="tombol tombol-garis mt-3"
+                          onClick={() =>
+                            pindah(
+                              berikutnya.id,
+                              i.id,
+                              document.getElementById(`judul-${i.id}`)!.getBoundingClientRect().top,
+                            )
+                          }
+                        >
+                          Item berikutnya
+                        </button>
+                      ) : null}
                     </div>
                   ) : null}
-                  {i.id === contohPorsi ? (
-                    <p className="mt-1 text-sm text-redup">Ada yang ambil lebih? Ketuk lagi piringnya buat nambah porsi.</p>
-                  ) : null}
-                  <Pesan>
-                    {orang.length === 0
-                      ? 'Tambah orangnya dulu di atas, baru pilih siapa yang ikut.'
-                      : jumlahPeserta(i) === 0
-                        ? 'Belum ada yang ikut item ini. Pilih orangnya dulu.'
-                        : null}
-                  </Pesan>
                 </>
               )}
             </li>

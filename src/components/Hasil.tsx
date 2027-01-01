@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { formatAngka, formatPersen, formatRupiah } from '../lib/format'
+import { formatAngka, formatRupiah } from '../lib/format'
 import { hitungPembagian, hitungTotal } from '../lib/hitung'
-import { buatRingkasan, labelItem, tautanWhatsApp, urutkanHasil } from '../lib/ringkasan'
+import { buatRingkasan, rincianOrang, tautanWhatsApp, urutkanHasil } from '../lib/ringkasan'
 import { statusTagihan } from '../lib/riwayat'
 import type { Orang, Tagihan } from '../types'
 import { Pesan } from './Pesan'
@@ -9,15 +9,6 @@ import { Piring } from './Piring'
 
 const TAUTAN =
   'inline-flex min-h-11 items-center rounded-lg px-2 font-bold underline-offset-4 outline-current hover:underline'
-
-function Baris({ label, nilai }: { label: string; nilai: number }) {
-  return (
-    <div className="flex justify-between gap-4">
-      <dt className="min-w-0 break-words">{label}</dt>
-      <dd>{formatAngka(nilai)}</dd>
-    </div>
-  )
-}
 
 interface Props {
   tagihan: Tagihan
@@ -27,9 +18,13 @@ interface Props {
 
 export function Hasil({ tagihan, pembayar, onLunas }: Props) {
   const [salin, setSalin] = useState<'diam' | 'berhasil' | 'gagal'>('diam')
+  /** Id orang yang rinciannya dibuka. */
+  const [terbuka, setTerbuka] = useState<string[]>([])
+  const [pakaiRincian, setPakaiRincian] = useState(false)
   const judul = useRef<HTMLHeadingElement>(null)
   const bagian = urutkanHasil(hitungPembagian(tagihan), pembayar.id)
-  const { diskon, service, pajak, lunas } = tagihan
+  const { lunas } = tagihan
+  const tempat = tagihan.tempat.trim()
   const status = statusTagihan(tagihan)
 
   useEffect(() => {
@@ -45,7 +40,7 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
 
   const salinRingkasan = async () => {
     try {
-      await navigator.clipboard.writeText(buatRingkasan(tagihan))
+      await navigator.clipboard.writeText(buatRingkasan(tagihan, { rincian: pakaiRincian }))
       setSalin('berhasil')
     } catch {
       setSalin('gagal')
@@ -55,7 +50,7 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
   return (
     <>
       <header className="bg-aksen pt-[env(safe-area-inset-top)] text-di-aksen">
-        <div className="mx-auto max-w-2xl tepi pt-3 pb-7">
+        <div className="mx-auto max-w-2xl tepi pt-2 pb-5">
           <nav className="-mx-2 flex justify-between gap-4">
             <a href="#isi" className={TAUTAN}>
               Ubah tagihan
@@ -64,15 +59,18 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
               Riwayat
             </a>
           </nav>
-          <h1 ref={judul} tabIndex={-1} className="mt-3 text-[2.625rem] leading-none break-words outline-none">
+          <h1 ref={judul} tabIndex={-1} className="mt-2 text-[2rem] leading-none break-words outline-none">
             {status.jenis === 'lunas' ? 'Lunas semua!' : `Transfer ke ${pembayar.nama}, ya!`}
           </h1>
           {pembayar.rekening.trim() ? (
-            <p translate="no" className="mt-3 font-semibold break-words whitespace-pre-line">
+            <p translate="no" className="mt-2 font-semibold break-words whitespace-pre-line">
               {pembayar.rekening.trim()}
             </p>
           ) : null}
-          <p className="mt-3 font-semibold">Total tagihan {formatRupiah(hitungTotal(tagihan).total)}</p>
+          <p className="mt-2 font-semibold break-words">
+            Total tagihan {formatRupiah(hitungTotal(tagihan).total)}
+            {tempat ? ` di ${tempat}` : ''}
+          </p>
           <p aria-live="polite" className="font-semibold empty:hidden">
             {status.jenis === 'jalan' && status.lunas > 0
               ? `${status.lunas} dari ${status.dari} orang udah transfer, kurang ${formatRupiah(status.kurang)}`
@@ -81,85 +79,106 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl tepi pt-2 pb-52 sm:pb-36">
+      <main className="mx-auto max-w-2xl tepi pt-1 pb-44">
         <ul>
           {bagian.map((b) => {
             const wajib = b.orangId !== pembayar.id && b.total > 0
             const dicatat = lunas[b.orangId]
             const sudah = wajib && dicatat === b.total
+            const rincian = rincianOrang(b, tagihan)
+            const buka = terbuka.includes(b.orangId)
             return (
-            <li key={b.orangId} className="border-garis py-5 not-first:border-t-2">
-              <div className="flex items-center gap-3">
+              <li key={b.orangId} className="flex gap-3 border-garis pt-3.5 pb-1.5 not-first:border-t-2">
                 <Piring nama={b.nama} terisi={wajib && !sudah} />
                 <div className="min-w-0 flex-1">
-                  <h2 translate="no" className="font-sans text-lg leading-snug font-bold break-words">
-                    {b.nama}
-                  </h2>
-                  {b.orangId === pembayar.id ? <p className="text-sm text-redup">Udah bayar duluan</p> : null}
-                </div>
-                <p className={`font-judul text-[1.75rem] leading-none ${sudah ? 'text-redup' : ''}`}>{formatRupiah(b.total)}</p>
-              </div>
-              {wajib ? (
-                <>
-                  <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold hover:bg-lapis">
-                    <input
-                      type="checkbox"
-                      checked={sudah}
-                      onChange={(e) => onLunas(b.orangId, e.target.checked ? b.total : null)}
-                      aria-label={`${b.nama} udah transfer`}
-                      className="size-5 accent-aksen-teks"
-                    />
-                    Udah transfer
-                  </label>
-                  {dicatat !== undefined && !sudah ? (
-                    <p className="text-sm text-redup">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <h2 translate="no" className="min-w-0 font-sans text-lg leading-snug font-bold break-words">
+                      {b.nama}
+                    </h2>
+                    <p className={`ml-auto shrink-0 font-judul text-2xl leading-none ${sudah ? 'text-redup' : ''}`}>
+                      {formatRupiah(b.total)}
+                    </p>
+                  </div>
+                  <div className="flex min-h-11 items-center justify-between gap-3">
+                    {wajib ? (
+                      <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold hover:bg-lapis">
+                        <input
+                          type="checkbox"
+                          checked={sudah}
+                          onChange={(e) => onLunas(b.orangId, e.target.checked ? b.total : null)}
+                          aria-label={`${b.nama} udah transfer`}
+                          className="size-5 accent-aksen-teks"
+                        />
+                        Udah transfer
+                      </label>
+                    ) : (
+                      <p className="text-sm text-redup">
+                        {b.orangId === pembayar.id ? 'Udah bayar duluan' : 'Nggak perlu bayar'}
+                      </p>
+                    )}
+                    {rincian.length > 0 ? (
+                      <button
+                        type="button"
+                        aria-expanded={buka}
+                        aria-label={`Rincian ${b.nama}`}
+                        className="tombol-teks -mr-2 text-sm whitespace-nowrap"
+                        onClick={() =>
+                          setTerbuka(buka ? terbuka.filter((id) => id !== b.orangId) : [...terbuka, b.orangId])
+                        }
+                      >
+                        {buka ? 'Tutup' : 'Rincian'}
+                      </button>
+                    ) : null}
+                  </div>
+                  {wajib && dicatat !== undefined && !sudah ? (
+                    <p className="mb-2 text-sm text-redup">
                       Tadinya ditandai {formatRupiah(dicatat)}, tapi tagihannya udah berubah.
                     </p>
                   ) : null}
-                </>
-              ) : null}
-              {b.item.length > 0 ? (
-                <dl className="mt-3 grid grid-cols-1 gap-1 text-redup">
-                  {b.item.map((i) => (
-                    <Baris
-                      key={i.itemId}
-                      label={labelItem(i)}
-                      nilai={i.nilai}
-                    />
-                  ))}
-                  {diskon.nilai > 0 ? (
-                    <Baris
-                      label={diskon.jenis === 'persen' ? `Diskon ${formatPersen(diskon.nilai)}%` : 'Diskon'}
-                      nilai={-b.diskon}
-                    />
+                  {buka ? (
+                    <dl className="mb-3 grid grid-cols-1 gap-1 text-redup">
+                      {rincian.map((i) => (
+                        <div key={i.id} className="flex justify-between gap-4">
+                          <dt className="min-w-0 break-words">{i.label}</dt>
+                          <dd>{formatAngka(i.nilai)}</dd>
+                        </div>
+                      ))}
+                    </dl>
                   ) : null}
-                  {service > 0 ? <Baris label={`Service ${formatPersen(service)}%`} nilai={b.service} /> : null}
-                  {pajak > 0 ? <Baris label={`Pajak ${formatPersen(pajak)}%`} nilai={b.pajak} /> : null}
-                </dl>
-              ) : (
-                <p className="mt-2 text-redup">Nggak ikut item apa pun.</p>
-              )}
-            </li>
+                </div>
+              </li>
             )
           })}
         </ul>
       </main>
 
       <div className="fixed inset-x-0 bottom-0 border-t-2 border-garis bg-lapis">
-        <div className="mx-auto max-w-2xl tepi pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="mx-auto max-w-2xl tepi pt-1.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold">
+            <input
+              type="checkbox"
+              checked={pakaiRincian}
+              onChange={(e) => setPakaiRincian(e.target.checked)}
+              className="size-5 accent-aksen-teks"
+            />
+            Sertakan rincian tiap orang
+          </label>
+          <div className="mt-1 flex gap-2.5">
             <a
-              href={tautanWhatsApp(buatRingkasan(tagihan, { tebal: true }))}
+              href={tautanWhatsApp(buatRingkasan(tagihan, { tebal: true, rincian: pakaiRincian }))}
               target="_blank"
               rel="noopener"
-              className="tombol tombol-utama"
+              className="tombol tombol-utama flex-1 px-3"
             >
               Kirim ke WhatsApp
             </a>
-            <button type="button" className="tombol tombol-garis" onClick={salinRingkasan}>
-              <span aria-live="polite">{salin === 'berhasil' ? 'Ringkasan tersalin' : 'Salin ringkasan'}</span>
+            <button type="button" aria-label="Salin ringkasan" className="tombol tombol-garis px-5" onClick={salinRingkasan}>
+              {salin === 'berhasil' ? 'Tersalin' : 'Salin'}
             </button>
           </div>
+          <p role="status" className="sr-only">
+            {salin === 'berhasil' ? 'Ringkasan tersalin' : ''}
+          </p>
           <Pesan>
             {salin === 'gagal' ? 'Belum tersalin. Izinkan akses papan klip di browser, lalu coba lagi.' : null}
           </Pesan>

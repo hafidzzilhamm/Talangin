@@ -58,6 +58,7 @@ function rapikanTagihan(mentah: unknown): Tagihan {
   const nilai = nomor(diskon.nilai)
   const pembayarId = teks(data.pembayarId)
   return {
+    tempat: teks(data.tempat),
     orang,
     item,
     diskon: { jenis, nilai: jenis === 'rp' ? Math.round(nilai) : nilai },

@@ -76,12 +76,12 @@ export function useTagihan() {
         ...t,
         orang: t.orang.map((o) => (o.id === id ? { ...o, rekening } : o)),
       })),
-    tambahItem: (isi: IsiItem) =>
-      setTagihan((t) => ({
-        ...t,
-        waktu: t.waktu || Date.now(),
-        item: [...t.item, { id: idBaru(), ...isi, porsi: {} }],
-      })),
+    /** Mengembalikan id item barunya. */
+    tambahItem: (isi: IsiItem): string => {
+      const baru: Item = { id: idBaru(), ...isi, porsi: {} }
+      setTagihan((t) => ({ ...t, waktu: t.waktu || Date.now(), item: [...t.item, baru] }))
+      return baru.id
+    },
     ubahItem: (id: string, isi: IsiItem) => ubahItem(id, (i) => batasiPorsi({ ...i, ...isi })),
     hapusItem: (id: string) =>
       setTagihan((t) => ({ ...t, item: t.item.filter((i) => i.id !== id) })),
@@ -93,17 +93,20 @@ export function useTagihan() {
         ...t,
         item: t.item.map((i) => (i.id === id ? pilihSemua(i, t.orang) : i)),
       })),
-    /** Mengganti item dan biaya dengan isi struk. Orang dan pembayar tetap. */
-    isiDariStruk: ({ item, diskon, service, pajak, total }: IsiStruk) =>
+    /** Mengganti item dan biaya dengan isi struk, lalu mengembalikan id item pertamanya. */
+    isiDariStruk: ({ item, diskon, service, pajak, total }: IsiStruk): string | null => {
+      const baru: Item[] = item.map((i) => ({ ...i, id: idBaru(), porsi: {} }))
       setTagihan((t) => ({
         ...t,
         waktu: t.waktu || Date.now(),
-        item: item.map((i) => ({ ...i, id: idBaru(), porsi: {} })),
+        item: baru,
         diskon: { jenis: 'rp', nilai: diskon },
         service,
         pajak,
         totalStruk: total,
-      })),
+      }))
+      return baru[0]?.id ?? null
+    },
     tandaiLunas: (orangId: string, nominal: number | null) =>
       setTagihan((t) => tandaiLunas(t, orangId, nominal)),
     ingatTeman: () => setData((d) => ({ ...d, teman: ingatTeman(d.teman, d.tagihan.orang) })),

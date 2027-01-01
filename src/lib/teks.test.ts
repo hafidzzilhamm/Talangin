@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { contohBrief } from './contoh'
 import { bacaAngka, bacaPersen, formatAngka, formatPersen, formatRupiah } from './format'
+import { hitungPembagian } from './hitung'
 import { bacaTagihan } from './penyimpanan'
-import { buatRingkasan, labelItem, tautanWhatsApp } from './ringkasan'
+import { buatRingkasan, labelItem, rincianOrang, tautanWhatsApp } from './ringkasan'
 import { tagihanKosong } from './tagihan'
 
 describe('format', () => {
@@ -59,6 +60,42 @@ describe('ringkasan', () => {
     const teks = buatRingkasan(contohBrief({ pembayarId: 'budi' }))
     expect(teks).not.toContain('*')
     expect(teks.endsWith('Transfer ke Budi, ya!')).toBe(true)
+  })
+
+  it('dengan rincian dan nama tempat', () => {
+    const teks = buatRingkasan(
+      contohBrief({ tempat: ' Warung Bu Tini ', diskon: { jenis: 'rp', nilai: 10_000 } }),
+      { rincian: true },
+    )
+    expect(teks).toBe(
+      [
+        'Patungan makan di Warung Bu Tini',
+        'Total tagihan: Rp103.950',
+        '',
+        '- Budi: Rp57.172',
+        '   Ayam bakar: 40.000',
+        '   Es teh pitcher (dibagi 2): 15.000',
+        '   Diskon: -5.500',
+        '   Service 5%: 2.475',
+        '   Pajak 10%: 5.197',
+        '',
+        '- Andi: Rp46.778 (udah bayar duluan)',
+        '   Nasi goreng: 30.000',
+        '   Es teh pitcher (dibagi 2): 15.000',
+        '   Diskon: -4.500',
+        '   Service 5%: 2.025',
+        '   Pajak 10%: 4.253',
+        '',
+        'Transfer ke Andi, ya!',
+        'BCA 1234567890 a.n. Andi',
+      ].join('\n'),
+    )
+  })
+
+  it('jumlah rincian sama dengan total orangnya', () => {
+    const tagihan = contohBrief({ diskon: { jenis: 'persen', nilai: 12.5 }, pajak: 11 })
+    for (const o of hitungPembagian(tagihan))
+      expect(rincianOrang(o, tagihan).reduce((a, i) => a + i.nilai, 0)).toBe(o.total)
   })
 
   it('menandai yang udah transfer, kecuali nominalnya sudah berubah', () => {
