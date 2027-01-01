@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { cetak } from '../lib/cetak'
 import { formatAngka, formatRupiah } from '../lib/format'
 import { hitungPembagian, hitungTotal } from '../lib/hitung'
-import { buatRingkasan, rincianOrang, tautanWhatsApp, urutkanHasil } from '../lib/ringkasan'
+import { buatRingkasan, buatTagih, rincianOrang, tautanWhatsApp, urutkanHasil } from '../lib/ringkasan'
 import { statusTagihan } from '../lib/riwayat'
 import type { Orang, Tagihan } from '../types'
 import { LembarCetak } from './LembarCetak'
+import { StrukLunas } from './Logo'
 import { Pesan } from './Pesan'
 import { Piring } from './Piring'
 
@@ -34,6 +35,17 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
     window.scrollTo(0, 0)
     judul.current?.focus({ preventScroll: true })
   }, [])
+
+  const sudahLunas = status.jenis === 'lunas'
+  const tadiLunas = useRef(sudahLunas)
+  useEffect(() => {
+    // Orang terakhir baru saja ditandai: perlihatkan capnya, yang ada di atas.
+    if (sudahLunas && !tadiLunas.current) {
+      const halus = !matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: 0, behavior: halus ? 'smooth' : 'auto' })
+    }
+    tadiLunas.current = sudahLunas
+  }, [sudahLunas])
 
   useEffect(() => {
     if (salin !== 'berhasil') return
@@ -64,23 +76,39 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
               Riwayat
             </a>
           </nav>
-          <h1 ref={judul} tabIndex={-1} className="mt-2 text-4xl leading-none break-words outline-none">
-            {status.jenis === 'lunas' ? 'Lunas semua!' : `Transfer ke ${pembayar.nama}, ya!`}
-          </h1>
-          {pembayar.rekening.trim() ? (
-            <p translate="no" className="mt-2 font-semibold break-words whitespace-pre-line">
-              {pembayar.rekening.trim()}
-            </p>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h1 ref={judul} tabIndex={-1} className="text-4xl leading-none break-words outline-none">
+                {sudahLunas ? 'Lunas semua!' : `Transfer ke ${pembayar.nama}, ya!`}
+              </h1>
+              {pembayar.rekening.trim() && !sudahLunas ? (
+                <p translate="no" className="mt-2 font-semibold break-words whitespace-pre-line">
+                  {pembayar.rekening.trim()}
+                </p>
+              ) : null}
+              <p className="mt-2 font-semibold break-words">
+                Total tagihan {formatRupiah(hitungTotal(tagihan).total)}
+                {tempat ? ` di ${tempat}` : ''}
+              </p>
+              <p aria-live="polite" className="font-semibold empty:hidden">
+                {status.jenis === 'jalan' && status.lunas > 0
+                  ? `${status.lunas} dari ${status.dari} orang udah transfer, kurang ${formatRupiah(status.kurang)}`
+                  : null}
+                {sudahLunas ? <span className="sr-only">Semua udah transfer</span> : null}
+              </p>
+            </div>
+            {sudahLunas ? <StrukLunas className="w-24 shrink-0" /> : null}
+          </div>
+          {status.jenis === 'jalan' && status.lunas > 0 ? (
+            <a
+              href={tautanWhatsApp(buatTagih(tagihan, { tebal: true, rincian: pakaiRincian }))}
+              target="_blank"
+              rel="noopener"
+              className="tombol tombol-kedua mt-4"
+            >
+              Tagih yang belum transfer
+            </a>
           ) : null}
-          <p className="mt-2 font-semibold break-words">
-            Total tagihan {formatRupiah(hitungTotal(tagihan).total)}
-            {tempat ? ` di ${tempat}` : ''}
-          </p>
-          <p aria-live="polite" className="font-semibold empty:hidden">
-            {status.jenis === 'jalan' && status.lunas > 0
-              ? `${status.lunas} dari ${status.dari} orang udah transfer, kurang ${formatRupiah(status.kurang)}`
-              : null}
-          </p>
         </div>
       </header>
 
@@ -106,7 +134,7 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
                   </div>
                   <div className="flex min-h-11 items-center justify-between gap-3">
                     {wajib ? (
-                      <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold">
+                      <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold whitespace-nowrap">
                         <input
                           type="checkbox"
                           checked={sudah}

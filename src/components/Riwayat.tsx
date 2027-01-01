@@ -10,9 +10,26 @@ function KeteranganStatus({ tagihan }: { tagihan: Tagihan }) {
   if (status.jenis === 'draf') return <>Belum selesai diisi</>
   if (status.jenis === 'lunas') return <>Lunas</>
   return (
-    <span className="rounded-md bg-awas px-1.5 py-0.5 text-di-awas">
+    <span className="rounded-md bg-awas px-1.5 py-0.5 text-di-awas inline-block">
       {status.dari - status.lunas} dari {status.dari} orang belum transfer
     </span>
+  )
+}
+
+/** Piring kosong dengan garpu dan sendok. */
+function MejaKosong() {
+  return (
+    <div aria-hidden="true" className="flex items-center gap-4">
+      <svg viewBox="0 0 24 96" className="logo h-24 fill-(--sobekan)">
+        <path d="M2 4a2.5 2.5 0 0 1 5 0v17h2.5V4a2.5 2.5 0 0 1 5 0v17H17V4a2.5 2.5 0 0 1 5 0v22c0 6-2.5 9-6 10.5V90a4 4 0 0 1-8 0V36.5C4.5 35 2 32 2 26z" />
+      </svg>
+      <div className="grid size-32 place-items-center rounded-full bg-lapis shadow-timbul">
+        <div className="size-22 rounded-full bg-lekuk shadow-cekung" />
+      </div>
+      <svg viewBox="0 0 24 96" className="logo h-24 fill-(--sobekan)">
+        <path d="M12 1.5c6 0 10 6.5 10 15 0 8-2.5 13-6 15.5V90a4 4 0 0 1-8 0V32c-3.5-2.5-6-7.5-6-15.5 0-8.5 4-15 10-15z" />
+      </svg>
+    </div>
   )
 }
 
@@ -32,15 +49,30 @@ export function Riwayat({ riwayat, onBuka, onHapus }: Props) {
 
   return (
     <main className="mx-auto max-w-2xl tepi pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-12">
-      <a href="#isi" className="tombol-teks -ml-2">
-        Kembali ke tagihan
-      </a>
-      <h1 ref={judul} tabIndex={-1} className="mt-3 mb-4 text-[2rem] leading-none outline-none">
-        Riwayat
-      </h1>
+      <header className="kartu flex items-center gap-3.5 rounded-[1.875rem] py-3 pl-3">
+        <a
+          href="#isi"
+          aria-label="Kembali ke tagihan"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-lapis text-aksen-kuat shadow-timbul-kecil active:scale-95 active:shadow-cekung"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14.5 5.5L8 12l6.5 6.5" />
+          </svg>
+        </a>
+        <h1 ref={judul} tabIndex={-1} className="text-[1.75rem] leading-none outline-none">
+          Riwayat
+        </h1>
+      </header>
 
       {riwayat.length === 0 ? (
-        <p className="text-redup">Belum ada tagihan. Yang udah kamu isi itemnya bakal muncul di sini.</p>
+        <section className="kartu mt-4 flex flex-col items-center py-10 text-center">
+          <MejaKosong />
+          <h2 className="mt-6 text-2xl leading-tight">Belum ada tagihan</h2>
+          <p className="mt-1 max-w-[17rem] text-redup">Yang udah kamu isi itemnya bakal tersimpan di sini.</p>
+          <a href="#isi" className="tombol tombol-utama mt-5">
+            Isi tagihan
+          </a>
+        </section>
       ) : (
         <ul>
           {riwayat.map((t) => {

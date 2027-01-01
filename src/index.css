@@ -236,6 +236,7 @@
   --shadow-timbul: var(--timbul);
   --shadow-timbul-kecil: var(--timbul-kecil);
   --shadow-timbul-aksen: var(--timbul-aksen);
+  --shadow-timbul-mini: inset 0 -2px 3px rgb(0 0 0 / 0.14), inset 0 1px 1px var(--kilap-aksen);
   --shadow-cekung: var(--cekung);
 }
 
@@ -382,6 +383,38 @@
   from {
     fill: var(--aksen);
     transform: translate(0, -7.2px);
+  }
+}
+
+/* Halaman hasil, saat semuanya sudah transfer: sobekan menyatu lagi, lalu dicap. */
+.struk-lunas {
+  overflow: visible;
+  filter: url(#tanah) drop-shadow(0 6px 5px rgb(0 0 0 / 0.3));
+
+  .sobekan {
+    transform: translate(0, -7.2px);
+    transform-origin: 32px 50px;
+    animation: menyatu 420ms 450ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+
+  .cap {
+    transform: rotate(-13deg);
+    transform-origin: 32px 35px;
+    animation: dicap 300ms 950ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+}
+
+@keyframes menyatu {
+  from {
+    fill: var(--awas);
+    transform: translate(5px, 7px) rotate(-12deg);
+  }
+}
+
+@keyframes dicap {
+  from {
+    opacity: 0;
+    transform: rotate(-13deg) scale(2.2);
   }
 }
 

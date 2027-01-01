@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { contohBrief } from './contoh'
+import { contohBrief, item, orang } from './contoh'
 import { bacaAngka, bacaPersen, formatAngka, formatPersen, formatRupiah } from './format'
 import { hitungPembagian } from './hitung'
 import { bacaTagihan } from './penyimpanan'
-import { buatRingkasan, labelItem, rincianOrang, tautanWhatsApp } from './ringkasan'
+import { buatRingkasan, buatTagih, labelItem, rincianOrang, tautanWhatsApp } from './ringkasan'
 import { tagihanKosong } from './tagihan'
 
 describe('format', () => {
@@ -101,6 +101,30 @@ describe('ringkasan', () => {
   it('menandai yang udah transfer, kecuali nominalnya sudah berubah', () => {
     expect(buatRingkasan(contohBrief({ lunas: { budi: 63_525 } }))).toContain('Rp63.525 (udah transfer)')
     expect(buatRingkasan(contohBrief({ lunas: { budi: 60_000 } }))).not.toContain('udah transfer')
+  })
+
+  it('pesan tagih hanya berisi yang belum transfer, termasuk yang tandanya gugur', () => {
+    const tiga = contohBrief({
+      tempat: 'Warung Bu Tini',
+      orang: [...contohBrief().orang, orang('Cici'), orang('Dewi')],
+      item: [item('Soto', 20_000, ['andi', 'budi', 'cici'], 3)],
+      service: 0,
+      pajak: 0,
+      lunas: { budi: 20_000, cici: 15_000 },
+    })
+    expect(buatTagih(tiga, { tebal: true })).toBe(
+      [
+        '*Belum transfer buat makan di Warung Bu Tini*',
+        '',
+        '- Cici: *Rp20.000*',
+        '',
+        'Transfer ke *Andi*, ya!',
+        'BCA 1234567890 a.n. Andi',
+      ].join('\n'),
+    )
+    expect(buatTagih({ ...tiga, tempat: '' }, { rincian: true })).toContain(
+      'Belum transfer buat makan\n\n- Cici: Rp20.000\n   Soto (dibagi 3): 20.000\n',
+    )
   })
 
   it('label item menyebut porsi hanya kalau tidak sama rata', () => {

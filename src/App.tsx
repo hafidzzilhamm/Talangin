@@ -6,8 +6,8 @@ import { DaftarItem } from './components/DaftarItem'
 import { DaftarOrang } from './components/DaftarOrang'
 import { FotoStruk } from './components/FotoStruk'
 import { Hasil } from './components/Hasil'
+import { Kepala } from './components/Kepala'
 import { Konfirmasi, type IsiKonfirmasi } from './components/Konfirmasi'
-import { Logo } from './components/Logo'
 import { Pembayar } from './components/Pembayar'
 import { Pengaturan } from './components/Pengaturan'
 import { Pesan } from './components/Pesan'
@@ -169,59 +169,26 @@ export function App() {
         Langsung ke isian
       </a>
       <div key={sesi} className="mx-auto max-w-2xl tepi pt-[env(safe-area-inset-top)] pb-44 lg:max-w-5xl">
-        <header className="flex items-center justify-between gap-2 px-1.5 py-4">
-          <h1 translate="no" className="flex items-center gap-2 text-2xl leading-none">
-            <Logo className="size-8 max-[359px]:hidden" />
-            Talangin
-          </h1>
-          <div className="-mr-2 flex items-center">
-            <button
-              type="button"
-              className="tombol-teks"
-              onClick={() =>
-                setKonfirmasi({
-                  judul: 'Mulai tagihan baru?',
-                  isi:
-                    tagihan.item.length > 0
-                      ? 'Tagihan yang ini tetap ada di Riwayat, jadi bisa kamu buka lagi.'
-                      : 'Isian yang sekarang bakal dikosongin.',
-                  tombol: 'Mulai baru',
-                  onYa: () => {
-                    aksi.mulaiBaru()
-                    segarkan()
-                    window.scrollTo(0, 0)
-                  },
-                })
-              }
-            >
-              Mulai baru
-            </button>
-            <a
-              href="#riwayat"
-              aria-label="Riwayat"
-              className="grid size-11 place-items-center rounded-lg text-redup hover:text-tinta"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 5v4.5h4.5M4.6 9.2A8.5 8.5 0 1 1 3.5 13" />
-                <path d="M12 8v4.500l3 2" />
-              </svg>
-            </a>
-            <button
-              type="button"
-              aria-label="Pengaturan"
-              className="grid size-11 place-items-center rounded-lg text-redup hover:text-tinta"
-              onClick={() => setPengaturan(true)}
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
-                <circle cx="16" cy="7" r="2.8" />
-                <circle cx="8" cy="17" r="2.8" />
-              </svg>
-            </button>
-          </div>
-        </header>
+        <Kepala
+          onPengaturan={() => setPengaturan(true)}
+          onMulaiBaru={() =>
+            setKonfirmasi({
+              judul: 'Mulai tagihan baru?',
+              isi:
+                tagihan.item.length > 0
+                  ? 'Tagihan yang ini tetap ada di Riwayat, jadi bisa kamu buka lagi.'
+                  : 'Isian yang sekarang bakal dikosongin.',
+              tombol: 'Mulai baru',
+              onYa: () => {
+                aksi.mulaiBaru()
+                segarkan()
+                window.scrollTo(0, 0)
+              },
+            })
+          }
+        />
 
-        <main id="isi" className="mt-3 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-8">
+        <main id="isi" className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-8">
           <div className="grid grid-cols-1 content-start gap-5">
             <DaftarOrang
               orang={tagihan.orang}

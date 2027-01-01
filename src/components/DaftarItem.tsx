@@ -44,11 +44,30 @@ function keterangan({ harga, jumlah, porsi: pembagian }: Item) {
   return `${porsi}, dibagi ${peserta.length} jadi ${kira}${formatAngka(Math.floor(total / peserta.length))} per orang`
 }
 
-function siapaIkut(item: Item, orang: Orang[]): string {
+/** Siapa yang ikut, untuk item yang sedang tertutup. */
+function PesertaRingkas({ item, orang }: { item: Item; orang: Orang[] }) {
   const ikut = orang.filter((o) => item.porsi[o.id])
-  if (ikut.length === 0) return 'Belum dipilih'
-  if (ikut.length === 1) return ikut[0]!.nama
-  return ikut.length === orang.length ? 'Semua' : `${ikut.length} orang`
+  if (ikut.length === 0) return <span className="shrink-0 text-sm text-aksen-kuat">Belum dipilih</span>
+  if (ikut.length === orang.length && orang.length > 1)
+    return <span className="shrink-0 text-sm font-semibold text-redup">Semua</span>
+
+  // Paling banyak tiga tempat, supaya nama itemnya tetap muat.
+  const tampil = ikut.length > 3 ? ikut.slice(0, 2) : ikut
+  return (
+    <span className="flex shrink-0 items-center">
+      {tampil.map((o) => (
+        <span key={o.id} className="relative -ml-0.5 rounded-full ring-2 ring-lapis first-of-type:ml-0">
+          <Piring nama={o.nama} terisi ukuran="kecil" />
+        </span>
+      ))}
+      {ikut.length > tampil.length ? (
+        <span aria-hidden="true" className="ml-1 text-sm text-redup">
+          +{ikut.length - tampil.length}
+        </span>
+      ) : null}
+      <span className="sr-only">{ikut.map((o) => o.nama).join(', ')}</span>
+    </span>
+  )
 }
 
 export function DaftarItem({
@@ -138,15 +157,7 @@ export function DaftarItem({
                       <span className={`min-w-0 flex-1 break-words ${i.id === terbuka ? '' : 'line-clamp-2'}`}>
                         {i.nama}
                       </span>
-                      {i.id === terbuka ? null : (
-                        <span
-                          className={`max-w-28 shrink-0 truncate text-sm ${
-                            jumlahPeserta(i) > 0 ? 'font-normal text-redup' : 'font-semibold text-aksen-kuat'
-                          }`}
-                        >
-                          {siapaIkut(i, orang)}
-                        </span>
-                      )}
+                      {i.id === terbuka ? null : <PesertaRingkas item={i} orang={orang} />}
                       <span className="shrink-0">{formatAngka(i.harga * i.jumlah)}</span>
                       <svg
                         aria-hidden="true"

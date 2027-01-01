@@ -61,7 +61,7 @@ export function DaftarOrang({ orang, teman, onTambah, onHapus, onDraf }: Props) 
                 className="group flex w-full flex-col items-center gap-1 rounded-2xl"
               >
                 <span className="relative">
-                  <Piring nama={o.nama} besar />
+                  <Piring nama={o.nama} ukuran="besar" />
                   <span
                     aria-hidden="true"
                     className="absolute -top-1 -right-2 grid size-6 place-items-center rounded-full bg-redup text-lapis shadow-[0_3px_5px_-1px_var(--bayang)] group-hover:bg-tinta"

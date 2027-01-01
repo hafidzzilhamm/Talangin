@@ -1,6 +1,7 @@
 import type { Tagihan } from '../types'
 import { formatAngka, formatPersen, formatRupiah } from './format'
 import { hitungPembagian, hitungTotal, type BagianItem, type BagianOrang } from './hitung'
+import { daftarTransfer } from './riwayat'
 import { cariPembayar } from './tagihan'
 
 /** Yang perlu transfer dulu, pembayar paling akhir. */
@@ -44,18 +45,26 @@ export function keteranganOrang({ orangId, total }: BagianOrang, { pembayarId, l
   return total > 0 && lunas[orangId] === total ? 'udah transfer' : null
 }
 
-/**
- * `tebal` memakai *bintang*, format huruf tebal di WhatsApp.
- * `rincian` menambahkan item dan biaya di bawah tiap nama.
- */
-export function buatRingkasan(tagihan: Tagihan, { tebal = false, rincian = false } = {}): string {
+interface PilihanPesan {
+  /** Memakai *bintang*, format huruf tebal di WhatsApp. */
+  tebal?: boolean
+  /** Menambahkan item dan biaya di bawah tiap nama. */
+  rincian?: boolean
+}
+
+function susunPesan(
+  tagihan: Tagihan,
+  pembuka: string[],
+  bagian: BagianOrang[],
+  { tebal = false, rincian = false }: PilihanPesan,
+): string {
   const b = (teks: string) => (tebal ? `*${teks}*` : teks)
   const pembayar = cariPembayar(tagihan)
-  const bagian = urutkanHasil(hitungPembagian(tagihan), tagihan.pembayarId)
+  const [judul = '', ...lanjutan] = pembuka
 
   const baris = [
-    b(tagihan.tempat.trim() ? `Patungan makan di ${tagihan.tempat.trim()}` : 'Patungan makan'),
-    `Total tagihan: ${formatRupiah(hitungTotal(tagihan).total)}`,
+    b(judul),
+    ...lanjutan,
     '',
     ...bagian.flatMap((o, urutan) => {
       const status = keteranganOrang(o, tagihan)
@@ -71,5 +80,21 @@ export function buatRingkasan(tagihan: Tagihan, { tebal = false, rincian = false
   }
   return baris.join('\n')
 }
+
+const diTempat = ({ tempat }: Tagihan) => (tempat.trim() ? ` di ${tempat.trim()}` : '')
+
+/** Pesan untuk semua orang. */
+export function buatRingkasan(tagihan: Tagihan, pilihan: PilihanPesan = {}): string {
+  const bagian = urutkanHasil(hitungPembagian(tagihan), tagihan.pembayarId)
+  const pembuka = [
+    `Patungan makan${diTempat(tagihan)}`,
+    `Total tagihan: ${formatRupiah(hitungTotal(tagihan).total)}`,
+  ]
+  return susunPesan(tagihan, pembuka, bagian, pilihan)
+}
+
+/** Pesan pengingat, isinya hanya yang belum transfer. */
+export const buatTagih = (tagihan: Tagihan, pilihan: PilihanPesan = {}): string =>
+  susunPesan(tagihan, [`Belum transfer buat makan${diTempat(tagihan)}`], daftarTransfer(tagihan).belum, pilihan)
 
 export const tautanWhatsApp = (teks: string) => `https://wa.me/?text=${encodeURIComponent(teks)}`

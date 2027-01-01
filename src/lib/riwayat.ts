@@ -1,5 +1,5 @@
 import type { Orang, Tagihan, Teman } from '../types'
-import { hitungPembagian } from './hitung'
+import { hitungPembagian, type BagianOrang } from './hitung'
 import { cekSiap } from './validasi'
 
 export const RIWAYAT_MAKS = 200
@@ -18,14 +18,16 @@ export type Status =
   | { jenis: 'jalan'; lunas: number; dari: number; kurang: number }
   | { jenis: 'lunas' }
 
-/**
- * Sudah sejauh mana tagihan dibayar ke yang nalangin.
- * Tanda transfer hanya berlaku kalau nominalnya masih sama dengan tagihannya sekarang.
- */
+/** Yang perlu transfer ke pembayar, dan yang mana saja yang belum. Tanda lama gugur kalau nominalnya berubah. */
+export function daftarTransfer(tagihan: Tagihan): { wajib: BagianOrang[]; belum: BagianOrang[] } {
+  const wajib = hitungPembagian(tagihan).filter((b) => b.orangId !== tagihan.pembayarId && b.total > 0)
+  return { wajib, belum: wajib.filter((b) => tagihan.lunas[b.orangId] !== b.total) }
+}
+
+/** Sudah sejauh mana tagihan dibayar ke yang nalangin. */
 export function statusTagihan(tagihan: Tagihan): Status {
   if (cekSiap(tagihan).length > 0) return { jenis: 'draf' }
-  const wajib = hitungPembagian(tagihan).filter((b) => b.orangId !== tagihan.pembayarId && b.total > 0)
-  const belum = wajib.filter((b) => tagihan.lunas[b.orangId] !== b.total)
+  const { wajib, belum } = daftarTransfer(tagihan)
   if (belum.length === 0) return { jenis: 'lunas' }
   return {
     jenis: 'jalan',

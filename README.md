@@ -43,6 +43,7 @@ Semuanya di localStorage browser, jadi tidak pindah ke perangkat lain dan hilang
 - Nama tempat makan (opsional) jadi judul tagihan di riwayat dan ikut di pesan WhatsApp.
 - Tagihan yang sudah punya item masuk riwayat saat diganti tagihan lain (paling banyak 200).
 - Nama dan rekening diingat setelah dipakai (paling banyak 50), dan bisa dihapus di Pengaturan.
+- Setelah ada yang transfer, **Tagih yang belum transfer** di halaman hasil menyiapkan pesan WhatsApp yang isinya hanya sisanya.
 - Tanda "Udah transfer" menyimpan nominalnya. Kalau tagihannya berubah, tandanya gugur.
 
 ## Layar utama dan tanpa internet

@@ -34,7 +34,7 @@ export function Pembayar({ orang, pembayar, peringatkan, onPilih, onRekening }: 
                 onChange={() => onPilih(o.id)}
                 className="sr-only"
               />
-              <Piring nama={o.nama} terisi={o.id === pembayar?.id} besar />
+              <Piring nama={o.nama} terisi={o.id === pembayar?.id} ukuran="besar" />
               <span translate="no" className="w-full truncate text-center text-sm font-semibold">
                 {o.nama}
               </span>
