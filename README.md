@@ -30,7 +30,7 @@ Tidak ada environment variable yang perlu diisi.
 
 1. Subtotal - diskon, lalu + service, lalu + pajak (dari nilai setelah diskon dan service).
 2. Diskon, service, dan pajak dibagi proporsional sesuai subtotal tiap orang.
-3. Tiap baris dibulatkan ke Rupiah utuh. Sisa pembulatan dibagikan Rp1 per orang, mulai dari pecahan terbesar; kalau sama, yang lebih dulu di daftar. Jumlah semua orang selalu sama persis dengan total tagihan.
+3. Tiap baris dibulatkan ke Rupiah utuh. Sisa pembulatan dibagikan Rp1 per orang, mulai dari pecahan terbesar. Yang sudah kelebihan di baris sebelumnya digilir ke belakang, jadi orang yang makannya sama bayarnya beda paling banyak Rp1. Jumlah semua orang selalu sama persis dengan total tagihan.
 
 Logikanya ada di `src/lib/hitung.ts`, terpisah dari tampilan.
 
@@ -44,6 +44,12 @@ Semuanya di localStorage browser, jadi tidak pindah ke perangkat lain dan hilang
 - Tagihan yang sudah punya item masuk riwayat saat diganti tagihan lain (paling banyak 200).
 - Nama dan rekening diingat setelah dipakai (paling banyak 50), dan bisa dihapus di Pengaturan.
 - Tanda "Udah transfer" menyimpan nominalnya. Kalau tagihannya berubah, tandanya gugur.
+
+## Layar utama dan tanpa internet
+
+- Ikon dan nama aplikasinya di `public/manifest.webmanifest`.
+- `src/sw/sw.js` menyimpan berkas aplikasi, dengan daftar yang diisi otomatis waktu build. Halamannya tetap diambil dari internet dulu, jadi versi baru langsung kepakai.
+- Pembaca struk baru tersimpan setelah **Foto struk** dipakai sekali saat ada internet.
 
 ## Cetak
 

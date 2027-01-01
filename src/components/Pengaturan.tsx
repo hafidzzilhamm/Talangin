@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DAFTAR_TEMA, muatTema, pasangTema, simpanTema } from '../lib/tema'
+import { terpasang } from '../lib/luring'
 import type { Teman } from '../types'
 import { Dialog } from './Dialog'
 import { TemanTersimpan } from './TemanTersimpan'
@@ -50,6 +51,23 @@ export function Pengaturan({ teman, onLupakan, onTutup }: Props) {
           ))}
         </div>
       </fieldset>
+      {terpasang() ? null : (
+        <section className="mt-6">
+          <h3 className="font-bold">Pasang di layar utama</h3>
+          <p className="mt-1 text-sm text-redup">
+            Bisa dibuka tanpa internet, dan riwayatnya nggak gampang kehapus browser.
+          </p>
+          <ul className="mt-2 grid gap-1 text-sm">
+            <li>
+              <b>Android:</b> di Chrome, buka menu titik tiga, lalu pilih Tambahkan ke layar utama.
+            </li>
+            <li>
+              <b>iPhone:</b> di Safari, ketuk tombol Bagikan, lalu pilih Tambah ke Layar Utama. Riwayat yang sudah ada di
+              Safari nggak ikut pindah.
+            </li>
+          </ul>
+        </section>
+      )}
       <TemanTersimpan teman={teman} onLupakan={onLupakan} />
       <button type="button" className="tombol tombol-utama mt-5 w-full" onClick={onTutup}>
         Selesai

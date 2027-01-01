@@ -120,6 +120,46 @@ describe('pembulatan', () => {
     expect(persenDari(99_999_999_900, 11)).toBe(10_999_999_989)
   })
 
+  it('sisanya digilir, jadi yang makannya sama bayarnya beda paling banyak Rp1', () => {
+    for (let n = 2; n <= 14; n++) {
+      const semua = Array.from({ length: n }, (_, i) => orang(`O${i}`))
+      const ids = semua.map((o) => o.id)
+      for (let banyak = 1; banyak <= 25; banyak++) {
+        const daftar = Array.from({ length: banyak }, (_, i) => item(`I${i}`, 9_973 + i * 1_337, ids, 1 + (i % 3)))
+        for (const nilai of [0, 7_777]) {
+          const tagihan = contohBrief({
+            orang: semua,
+            item: daftar,
+            diskon: { jenis: 'rp', nilai },
+            service: 7.5,
+            pajak: 11,
+          })
+          pastikanPas(tagihan)
+          const total = hitungPembagian(tagihan).map((b) => b.total)
+          expect(Math.max(...total) - Math.min(...total)).toBeLessThanOrEqual(1)
+        }
+      }
+    }
+  })
+
+  it('diskon hampir 100% tidak membuat siapa pun bayar di bawah nol', () => {
+    const semua = Array.from({ length: 7 }, (_, i) => orang(`O${i}`))
+    const ids = semua.map((o) => o.id)
+    for (let harga = 1; harga <= 40; harga++) {
+      const daftar = [item('A', harga, ids), item('B', 3, ids.slice(0, 2)), item('C', harga, ids.slice(3))]
+      const subtotal = harga * 2 + 3
+      for (let sisa = 0; sisa <= 3; sisa++) {
+        pastikanPas(
+          contohBrief({ orang: semua, item: daftar, diskon: { jenis: 'rp', nilai: subtotal - sisa } }),
+        )
+      }
+    }
+  })
+
+  it('yang bagiannya bulat atau nol tidak pernah kena sisa', () => {
+    expect(bagiProporsional(10, [0, 1, 2], [-5_000_000n, 0n, 0n])).toEqual([0, 3, 7])
+  })
+
   it('selalu pas untuk 500 tagihan acak', () => {
     let benih = 42
     const acak = (maks: number) => {
