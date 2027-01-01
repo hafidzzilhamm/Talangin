@@ -13,7 +13,7 @@ export function Konfirmasi({ judul, isi, tombol, onYa, onTutup }: IsiKonfirmasi 
       <p className="mt-2 break-words text-redup">{isi}</p>
       {/* "Batal" paling dulu supaya fokus awal dialog tidak jatuh ke tombol yang menghapus. */}
       <div className="mt-6 grid grid-cols-2 gap-3">
-        <button type="button" className="tombol tombol-garis" onClick={onTutup}>
+        <button type="button" className="tombol tombol-kedua" onClick={onTutup}>
           Batal
         </button>
         <button

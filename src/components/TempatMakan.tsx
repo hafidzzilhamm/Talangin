@@ -2,7 +2,7 @@ import { TEMPAT_MAKS } from '../lib/validasi'
 
 export function TempatMakan({ tempat, onUbah }: { tempat: string; onUbah: (tempat: string) => void }) {
   return (
-    <section>
+    <section className="kartu">
       <label htmlFor="tempat" className="font-judul text-2xl leading-tight">
         Makan di mana?
       </label>

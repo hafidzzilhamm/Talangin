@@ -1,10 +1,36 @@
 @import 'tailwindcss';
-@import '@fontsource/lilita-one/400.css';
-@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource-variable/nunito/wght.css';
 
-/* Sobekan di logo. Lebih pekat dari --awas di mode terang, supaya tidak pucat di latar muda. */
+/* Hanya huruf latin. Berkas bawaan paketnya ikut memuat huruf Ibrani, karena spasinya didaftarkan di sana. */
+@font-face {
+  font-family: 'Fredoka Variable';
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+/*
+ * Gaya tanah liat: yang bisa diketuk menggembung (timbul), yang jadi wadah melesak (cekung).
+ * Semua bayangannya dari tiga warna ini, jadi ikut tema dan mode gelap.
+ */
 [data-tema] {
+  /* Sobekan di logo. Lebih pekat dari --awas di mode terang, supaya tidak pucat di latar muda. */
   --sobekan: #ffb81c;
+
+  --kilap: rgb(255 255 255 / 0.95);
+  --kilap-aksen: rgb(255 255 255 / 0.42);
+
+  --timbul:
+    0 18px 28px -14px color-mix(in srgb, var(--bayang) 45%, transparent),
+    inset 0 -7px 12px color-mix(in srgb, var(--bayang) 15%, transparent), inset 0 5px 7px var(--kilap);
+  --timbul-kecil:
+    0 7px 12px -4px color-mix(in srgb, var(--bayang) 42%, transparent),
+    inset 0 -4px 7px color-mix(in srgb, var(--bayang) 20%, transparent), inset 0 3px 4px var(--kilap);
+  --timbul-aksen:
+    0 10px 16px -5px color-mix(in srgb, var(--aksen) 62%, transparent), inset 0 -5px 8px rgb(0 0 0 / 0.18),
+    inset 0 5px 7px var(--kilap-aksen);
+  --cekung:
+    inset 0 5px 9px color-mix(in srgb, var(--bayang) 34%, transparent), inset 0 -3px 5px var(--kilap);
 }
 
 /*
@@ -12,71 +38,86 @@
  * warna pada Pengaturan supaya tiap contoh memakai warnanya sendiri.
  */
 [data-tema='safir'] {
-  --latar: #f3f5f7;
-  --lapis: #ffffff;
+  --latar: #cddcfb;
+  --lapis: #eef3fe;
+  --lekuk: #dbe6fc;
+  --lekuk-dalam: #c3d5fa;
+  --garis: #dbe6fc;
+  --bayang: #1e3d98;
   --tinta: #14213d;
-  --redup: #566179;
-  --garis: #d3dae4;
-  --bibir: #7a879f;
+  --redup: #445068;
   --aksen: #1b4fd8;
   --di-aksen: #ffffff;
   --aksen-teks: #1b4fd8;
+  --aksen-kuat: #1a42a6;
   --awas: #ffd84d;
   --di-awas: #14213d;
 }
 
 [data-tema='rubi'] {
-  --latar: #eef3fb;
-  --lapis: #ffffff;
+  --latar: #fcd5db;
+  --lapis: #fff1f3;
+  --lekuk: #fee1e5;
+  --lekuk-dalam: #fbccd4;
+  --garis: #fee1e5;
+  --bayang: #862b54;
   --tinta: #1b2559;
-  --redup: #55608c;
-  --garis: #cbd6ea;
-  --bibir: #7584b4;
+  --redup: #495580;
   --aksen: #d1145f;
   --di-aksen: #ffffff;
   --aksen-teks: #d1145f;
+  --aksen-kuat: #9a2d60;
   --awas: #ffe08a;
   --di-awas: #1b2559;
 }
 
 [data-tema='zamrud'] {
-  --latar: #f0f8e8;
-  --lapis: #ffffff;
+  --latar: #d3e3d0;
+  --lapis: #f0f6ef;
+  --lekuk: #dfebdd;
+  --lekuk-dalam: #caddc6;
+  --garis: #dfebdd;
+  --bayang: #245638;
   --tinta: #17331c;
-  --redup: #4d6a50;
-  --garis: #cfe3c1;
-  --bibir: #6b8f66;
+  --redup: #495f4c;
   --aksen: #2c7a1f;
   --di-aksen: #ffffff;
   --aksen-teks: #2c7a1f;
+  --aksen-kuat: #266420;
   --awas: #ffdd70;
   --di-awas: #17331c;
 }
 
 [data-tema='amber'] {
-  --latar: #eaf6f5;
-  --lapis: #ffffff;
+  --latar: #f0d8cd;
+  --lapis: #faf2ee;
+  --lekuk: #f4e3db;
+  --lekuk-dalam: #ecd1c3;
+  --garis: #f4e3db;
+  --bayang: #6d3d32;
   --tinta: #0c3b40;
-  --redup: #456a6e;
-  --garis: #c2dfdd;
-  --bibir: #5e8e90;
+  --redup: #46666a;
   --aksen: #ff8b1f;
   --di-aksen: #2b1600;
   --aksen-teks: #a84900;
+  --aksen-kuat: #7e4928;
   --awas: #ffe873;
   --di-awas: #0c3b40;
 }
 
 [data-tema='topaz'] {
-  --latar: #f5f2f8;
-  --lapis: #ffffff;
+  --latar: #e2d3ec;
+  --lapis: #f5f0f9;
+  --lekuk: #ebe0f2;
+  --lekuk-dalam: #ddcbe8;
+  --garis: #ebe0f2;
+  --bayang: #532b77;
   --tinta: #3a1650;
-  --redup: #6e5580;
-  --garis: #ddd3e6;
-  --bibir: #937aa5;
+  --redup: #654a78;
   --aksen: #ffc61a;
   --di-aksen: #3a1650;
   --aksen-teks: #7a2e9e;
+  --aksen-kuat: #662786;
   --awas: #ffcfc7;
   --di-awas: #5a1010;
 }
@@ -85,74 +126,91 @@
 @media screen and (prefers-color-scheme: dark) {
   [data-tema] {
     --sobekan: var(--awas);
+    --kilap: rgb(255 255 255 / 0.13);
+    --kilap-aksen: rgb(255 255 255 / 0.55);
   }
 
   [data-tema='safir'] {
-    --latar: #10182b;
-    --lapis: #1b2640;
+    --latar: #1a2033;
+    --lapis: #2b3450;
+    --lekuk: #1a2034;
+    --lekuk-dalam: #262f49;
+    --garis: #364364;
+    --bayang: #000000;
     --tinta: #f1f4fa;
-    --redup: #a9b5cc;
-    --garis: #334160;
-    --bibir: #7587ab;
+    --redup: #b0b4bd;
     --aksen: #8db0ff;
     --di-aksen: #0b1838;
     --aksen-teks: #8db0ff;
+    --aksen-kuat: #aac5ff;
     --awas: #ffd84d;
     --di-awas: #14213d;
   }
 
   [data-tema='rubi'] {
-    --latar: #121938;
-    --lapis: #1d2650;
+    --latar: #291c2a;
+    --lapis: #412e43;
+    --lekuk: #271d2c;
+    --lekuk-dalam: #3d293b;
+    --garis: #573950;
+    --bayang: #000000;
     --tinta: #eef3fb;
-    --redup: #aab6dc;
-    --garis: #36427a;
-    --bibir: #7484c4;
+    --redup: #aeb3be;
     --aksen: #ff86b5;
     --di-aksen: #2b0717;
     --aksen-teks: #ff86b5;
+    --aksen-kuat: #fea8ca;
     --awas: #ffd55e;
     --di-awas: #1b2559;
   }
 
   [data-tema='zamrud'] {
-    --latar: #0f2414;
-    --lapis: #1a3520;
+    --latar: #1b2623;
+    --lapis: #2b3d36;
+    --lekuk: #1a2526;
+    --lekuk-dalam: #26382e;
+    --garis: #374f3c;
+    --bayang: #000000;
     --tinta: #edf8e6;
-    --redup: #a6c6a3;
-    --garis: #2f5235;
-    --bibir: #6a9a6b;
+    --redup: #adb7b0;
     --aksen: #93d957;
     --di-aksen: #0f2414;
     --aksen-teks: #93d957;
+    --aksen-kuat: #aee387;
     --awas: #ffdd70;
     --di-awas: #17331c;
   }
 
   [data-tema='amber'] {
-    --latar: #082a2e;
-    --lapis: #113c41;
+    --latar: #282123;
+    --lapis: #3f3536;
+    --lekuk: #262126;
+    --lekuk-dalam: #3c302e;
+    --garis: #55443d;
+    --bayang: #000000;
     --tinta: #e6f6f4;
-    --redup: #9cc4c4;
-    --garis: #27575c;
-    --bibir: #5e9699;
+    --redup: #a8b5b9;
     --aksen: #ff9d3d;
     --di-aksen: #2b1600;
     --aksen-teks: #ffae5e;
+    --aksen-kuat: #fac590;
     --awas: #ffe873;
     --di-awas: #0c3b40;
   }
 
   [data-tema='topaz'] {
-    --latar: #230c32;
-    --lapis: #351a48;
+    --latar: #272421;
+    --lapis: #3f3b34;
+    --lekuk: #252425;
+    --lekuk-dalam: #3b362b;
+    --garis: #554c39;
+    --bayang: #000000;
     --tinta: #f7f0fb;
-    --redup: #c6afd6;
-    --garis: #553568;
-    --bibir: #9a7db0;
+    --redup: #b4b1be;
     --aksen: #ffcb33;
     --di-aksen: #2e1040;
     --aksen-teks: #ffcb33;
+    --aksen-kuat: #fdd783;
     --awas: #ffb5a9;
     --di-awas: #4a0c0c;
   }
@@ -161,18 +219,24 @@
 @theme inline {
   --color-latar: var(--latar);
   --color-lapis: var(--lapis);
+  --color-lekuk: var(--lekuk);
   --color-tinta: var(--tinta);
   --color-redup: var(--redup);
   --color-garis: var(--garis);
-  --color-bibir: var(--bibir);
   --color-aksen: var(--aksen);
   --color-di-aksen: var(--di-aksen);
   --color-aksen-teks: var(--aksen-teks);
+  --color-aksen-kuat: var(--aksen-kuat);
   --color-awas: var(--awas);
   --color-di-awas: var(--di-awas);
 
-  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
-  --font-judul: 'Lilita One', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-sans: 'Nunito Variable', system-ui, sans-serif;
+  --font-judul: 'Fredoka Variable', 'Nunito Variable', system-ui, sans-serif;
+
+  --shadow-timbul: var(--timbul);
+  --shadow-timbul-kecil: var(--timbul-kecil);
+  --shadow-timbul-aksen: var(--timbul-aksen);
+  --shadow-cekung: var(--cekung);
 }
 
 @page {
@@ -196,14 +260,21 @@
   body {
     color: var(--tinta);
     font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.45;
     font-variant-numeric: tabular-nums;
   }
 
   h1,
   h2 {
     font-family: var(--font-judul);
-    font-weight: 400;
+    font-weight: 700;
     text-wrap: balance;
+  }
+
+  h3 {
+    font-weight: 800;
   }
 
   a,
@@ -227,6 +298,22 @@
   }
 }
 
+@layer components {
+  .font-judul {
+    font-weight: 700;
+  }
+
+  /* Cahaya di atas dan bayangan di bawah logo. Saringannya ada di index.html. */
+  .logo {
+    overflow: visible;
+    filter: url(#tanah) drop-shadow(0 4px 3px color-mix(in srgb, var(--bayang) 35%, transparent));
+
+    @media print {
+      filter: none;
+    }
+  }
+}
+
 /*
  * Layar pembuka: struk berbentuk T tercetak keluar, lalu ujungnya tersobek jadi bagian satu orang.
  */
@@ -238,8 +325,8 @@
   place-content: center;
   justify-items: center;
   gap: 1.25rem;
-  background: var(--aksen);
-  color: var(--di-aksen);
+  background: var(--latar);
+  color: var(--tinta);
   transition: opacity 220ms ease-out;
 
   &.selesai {
@@ -250,11 +337,12 @@
   svg {
     width: 9rem;
     overflow: visible;
+    filter: url(#tanah) drop-shadow(0 16px 12px color-mix(in srgb, var(--bayang) 40%, transparent));
     animation: tercetak 460ms 60ms ease-out backwards;
   }
 
   .struk {
-    fill: var(--di-aksen);
+    fill: var(--aksen);
   }
 
   .sobekan {
@@ -265,7 +353,7 @@
   }
 
   .tulisan {
-    stroke: var(--aksen);
+    stroke: var(--di-awas);
     stroke-width: 5;
     stroke-linecap: round;
   }
@@ -273,6 +361,7 @@
   p {
     font-family: var(--font-judul);
     font-size: 2.75rem;
+    font-weight: 700;
     line-height: 1;
     animation: nama-datang 300ms 720ms ease-out backwards;
   }
@@ -291,7 +380,7 @@
 /* Sebelum tersobek, potongannya menempel pas dan sewarna dengan struknya. */
 @keyframes tersobek {
   from {
-    fill: var(--di-aksen);
+    fill: var(--aksen);
     transform: translate(0, -7.2px);
   }
 }
@@ -305,43 +394,85 @@
 
 /* Jarak tepi halaman, termasuk lekukan layar saat HP dimiringkan. */
 @utility tepi {
-  padding-inline: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  padding-inline: max(0.875rem, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+/* Kartu tanah liat untuk tiap bagian halaman. */
+@utility kartu {
+  min-width: 0;
+  border-radius: 2.125rem;
+  background: var(--lapis);
+  padding: 1.375rem 1.125rem 1.5rem;
+  box-shadow: var(--timbul);
+}
+
+/* Bilah melayang di bawah layar. */
+@utility bilah {
+  position: fixed;
+  inset-inline: 0.625rem;
+  bottom: max(0.625rem, env(safe-area-inset-bottom));
+  margin-inline: auto;
+  border-radius: 2rem;
+  background: var(--lapis);
+  padding: 0.75rem 1.125rem 1rem;
+  box-shadow:
+    0 20px 34px -8px color-mix(in srgb, var(--bayang) 60%, transparent),
+    inset 0 -7px 12px color-mix(in srgb, var(--bayang) 15%, transparent),
+    inset 0 5px 7px var(--kilap);
+}
+
+/* Wadah melesak. Isinya memakai lekukan yang setingkat lebih dalam. */
+@utility nampan {
+  background: var(--lekuk);
+  box-shadow: var(--cekung);
+
+  & > * {
+    --lekuk: var(--lekuk-dalam);
+  }
 }
 
 @utility tombol {
   display: inline-flex;
-  min-height: 3rem;
+  min-height: 3.25rem;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  padding: 0.625rem 1.375rem;
-  font-weight: 700;
+  padding: 0.625rem 1.5rem;
+  font-weight: 800;
   text-align: center;
-  transition: transform 120ms ease-out;
+  transition:
+    transform 160ms cubic-bezier(0.3, 1.7, 0.5, 1),
+    box-shadow 160ms;
 
   &:active {
-    transform: scale(0.97);
+    transform: scale(0.95);
   }
 }
 
 @utility tombol-utama {
   background: var(--aksen);
   color: var(--di-aksen);
+  box-shadow: var(--timbul-aksen);
 
   @media (hover: hover) {
     &:hover {
-      background: color-mix(in oklab, var(--aksen) 88%, var(--tinta));
+      background: color-mix(in oklab, var(--aksen) 90%, var(--tinta));
     }
   }
 }
 
-@utility tombol-garis {
-  border: 2px solid var(--aksen-teks);
-  color: var(--aksen-teks);
+@utility tombol-kedua {
+  background: var(--lapis);
+  color: var(--aksen-kuat);
+  box-shadow: var(--timbul-kecil);
+
+  &:active {
+    box-shadow: var(--cekung);
+  }
 
   @media (hover: hover) {
     &:hover {
-      background: color-mix(in oklab, var(--aksen-teks) 10%, transparent);
+      background: color-mix(in oklab, var(--lapis) 90%, var(--aksen-teks));
     }
   }
 }
@@ -350,7 +481,7 @@
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   padding-inline: 0.5rem;
   font-weight: 600;
   color: var(--redup);
@@ -367,20 +498,20 @@
 @utility bidang {
   width: 100%;
   min-width: 0;
-  min-height: 3rem;
-  border: 2px solid var(--bibir);
-  border-radius: 0.625rem;
-  background: var(--lapis);
-  padding: 0.5rem 0.875rem;
+  min-height: 3.25rem;
+  border-radius: 1.25rem;
+  background: var(--lekuk);
+  padding: 0.5rem 1.125rem;
+  box-shadow: var(--cekung);
 
-  &:focus-visible {
-    border-color: var(--aksen-teks);
+  &:focus-visible,
+  &[aria-invalid='true'] {
+    outline: 2.5px solid var(--aksen-teks);
     outline-offset: 0;
-    outline-width: 2px;
   }
 
   &[aria-invalid='true'] {
-    border-color: var(--tinta);
+    outline-color: var(--tinta);
   }
 }
 

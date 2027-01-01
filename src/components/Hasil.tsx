@@ -54,8 +54,8 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
     <>
       <LembarCetak tagihan={tagihan} pembayar={pembayar} bagian={bagian} rincian={pakaiRincian} />
 
-      <header className="bg-aksen print:hidden pt-[env(safe-area-inset-top)] text-di-aksen">
-        <div className="mx-auto max-w-2xl tepi pt-2 pb-5">
+      <header className="mx-auto max-w-2xl tepi pt-[calc(env(safe-area-inset-top)+0.5rem)] print:hidden">
+        <div className="rounded-[2.25rem] bg-aksen px-5.5 pt-2.5 pb-6.5 text-di-aksen shadow-timbul-aksen">
           <nav className="-mx-2 flex justify-between gap-4">
             <a href="#isi" className={TAUTAN}>
               Ubah tagihan
@@ -64,7 +64,7 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
               Riwayat
             </a>
           </nav>
-          <h1 ref={judul} tabIndex={-1} className="mt-2 text-[2rem] leading-none break-words outline-none">
+          <h1 ref={judul} tabIndex={-1} className="mt-2 text-4xl leading-none break-words outline-none">
             {status.jenis === 'lunas' ? 'Lunas semua!' : `Transfer ke ${pembayar.nama}, ya!`}
           </h1>
           {pembayar.rekening.trim() ? (
@@ -84,7 +84,7 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl tepi pt-1 pb-44 print:hidden">
+      <main className="mx-auto max-w-2xl tepi pb-48 print:hidden">
         <ul>
           {bagian.map((b) => {
             const wajib = b.orangId !== pembayar.id && b.total > 0
@@ -93,7 +93,7 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
             const rincian = rincianOrang(b, tagihan)
             const buka = terbuka.includes(b.orangId)
             return (
-              <li key={b.orangId} className="flex gap-3 border-garis pt-3.5 pb-1.5 not-first:border-t-2">
+              <li key={b.orangId} className="kartu mt-4 flex gap-3 rounded-[1.875rem] pt-4 pb-2.5">
                 <Piring nama={b.nama} terisi={wajib && !sudah} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -106,7 +106,7 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
                   </div>
                   <div className="flex min-h-11 items-center justify-between gap-3">
                     {wajib ? (
-                      <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold hover:bg-lapis">
+                      <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold">
                         <input
                           type="checkbox"
                           checked={sudah}
@@ -157,52 +157,50 @@ export function Hasil({ tagihan, pembayar, onLunas }: Props) {
         </ul>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 border-t-2 border-garis bg-lapis print:hidden">
-        <div className="mx-auto max-w-2xl tepi pt-1.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <div className="flex items-center justify-between gap-4">
-            <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold">
-              <input
-                type="checkbox"
-                checked={pakaiRincian}
-                onChange={(e) => setPakaiRincian(e.target.checked)}
-                className="size-5 accent-aksen-teks"
-              />
-              Sertakan rincian
-            </label>
-            <button
-              type="button"
-              className="tombol-teks -mr-2"
-              onClick={() => {
-                setGagalCetak(false)
-                cetak(() => setGagalCetak(true))
-              }}
-            >
-              Cetak
-            </button>
-          </div>
-          <div className="mt-1 flex gap-2.5">
-            <a
-              href={tautanWhatsApp(buatRingkasan(tagihan, { tebal: true, rincian: pakaiRincian }))}
-              target="_blank"
-              rel="noopener"
-              className="tombol tombol-utama flex-1 px-3"
-            >
-              Kirim ke WhatsApp
-            </a>
-            <button type="button" aria-label="Salin ringkasan" className="tombol tombol-garis px-5" onClick={salinRingkasan}>
-              {salin === 'berhasil' ? 'Tersalin' : 'Salin'}
-            </button>
-          </div>
-          <p role="status" className="sr-only">
-            {salin === 'berhasil' ? 'Ringkasan tersalin' : ''}
-          </p>
-          <Pesan>
-            {salin === 'gagal' ? 'Belum tersalin. Izinkan akses papan klip di browser, lalu coba lagi.' : null}
-          </Pesan>
-          <Pesan>
-            {gagalCetak ? 'Cetak nggak bisa dibuka di sini. Buka Talangin di Chrome atau Safari, lalu coba lagi.' : null}
-          </Pesan>
+      <div className="bilah max-w-2xl print:hidden">
+        <div className="flex items-center justify-between gap-4">
+          <label className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 font-semibold">
+            <input
+              type="checkbox"
+              checked={pakaiRincian}
+              onChange={(e) => setPakaiRincian(e.target.checked)}
+              className="size-5 accent-aksen-teks"
+            />
+            Sertakan rincian
+          </label>
+          <button
+            type="button"
+            className="tombol-teks -mr-2"
+            onClick={() => {
+              setGagalCetak(false)
+              cetak(() => setGagalCetak(true))
+            }}
+          >
+            Cetak
+          </button>
         </div>
+        <div className="mt-1 flex gap-2.5">
+          <a
+            href={tautanWhatsApp(buatRingkasan(tagihan, { tebal: true, rincian: pakaiRincian }))}
+            target="_blank"
+            rel="noopener"
+            className="tombol tombol-utama flex-1 px-3"
+          >
+            Kirim ke WhatsApp
+          </a>
+          <button type="button" aria-label="Salin ringkasan" className="tombol tombol-kedua px-5" onClick={salinRingkasan}>
+            {salin === 'berhasil' ? 'Tersalin' : 'Salin'}
+          </button>
+        </div>
+        <p role="status" className="sr-only">
+          {salin === 'berhasil' ? 'Ringkasan tersalin' : ''}
+        </p>
+        <Pesan>
+          {salin === 'gagal' ? 'Belum tersalin. Izinkan akses papan klip di browser, lalu coba lagi.' : null}
+        </Pesan>
+        <Pesan>
+          {gagalCetak ? 'Cetak nggak bisa dibuka di sini. Buka Talangin di Chrome atau Safari, lalu coba lagi.' : null}
+        </Pesan>
       </div>
     </>
   )

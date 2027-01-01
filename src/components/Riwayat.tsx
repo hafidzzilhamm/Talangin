@@ -47,11 +47,11 @@ export function Riwayat({ riwayat, onBuka, onHapus }: Props) {
             const siapa = t.orang.map((o) => o.nama).join(', ') || 'Belum ada orangnya'
             const judulTagihan = t.tempat.trim() || siapa
             return (
-              <li key={t.waktu} className="border-t-2 border-garis py-3">
+              <li key={t.waktu} className="kartu mt-4 rounded-[1.875rem] pt-3 pb-2">
                 <a
                   href={statusTagihan(t).jenis === 'draf' ? '#isi' : '#hasil'}
                   onClick={() => onBuka(t)}
-                  className="-mx-2 block rounded-xl px-2 py-1 hover:bg-lapis"
+                  className="-mx-2 block rounded-2xl px-2 py-1 hover:bg-lekuk"
                 >
                   <span className="flex items-start justify-between gap-4">
                     <span translate="no" className="line-clamp-2 min-w-0 font-bold break-words">

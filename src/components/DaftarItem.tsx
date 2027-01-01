@@ -93,7 +93,7 @@ export function DaftarItem({
   }
 
   return (
-    <section id="item" aria-labelledby="judul-item">
+    <section id="item" className="kartu" aria-labelledby="judul-item">
       <h2 id="judul-item" className="mb-4 text-2xl leading-tight">
         Makan apa aja?
       </h2>
@@ -102,9 +102,11 @@ export function DaftarItem({
       {item.length === 0 ? <p className="mt-3 mb-4 text-sm text-redup">Atau isi satu-satu di bawah.</p> : null}
 
       {item.length > 0 ? (
-        <ul ref={daftar} className="mt-4 [overflow-anchor:none]">
+        <ul ref={daftar} className="-mx-1.5 mt-4 [overflow-anchor:none]">
           {item.map((i) => (
-            <li key={i.id} id={`item-${i.id}`} className={`border-t-2 border-garis ${idForm === i.id ? 'py-4' : ''}`}>
+            <li key={i.id} id={`item-${i.id}`} className={`rounded-[1.625rem] px-[0.5625rem] ${
+                idForm === i.id ? 'py-4' : i.id === terbuka ? 'nampan my-1.5' : ''
+              }`}>
               {idForm === i.id ? (
                 <FormItem
                   awal={{ nama: i.nama, harga: i.harga, jumlah: i.jumlah }}
@@ -139,7 +141,7 @@ export function DaftarItem({
                       {i.id === terbuka ? null : (
                         <span
                           className={`max-w-28 shrink-0 truncate text-sm ${
-                            jumlahPeserta(i) > 0 ? 'font-normal text-redup' : 'font-semibold text-aksen-teks'
+                            jumlahPeserta(i) > 0 ? 'font-normal text-redup' : 'font-semibold text-aksen-kuat'
                           }`}
                         >
                           {siapaIkut(i, orang)}
@@ -180,11 +182,11 @@ export function DaftarItem({
                               type="button"
                               aria-pressed={jumlahPeserta(i) === orang.length}
                               onClick={() => onSemua(i.id)}
-                              className="group flex w-16 flex-col items-center gap-1 rounded-xl py-1 text-aksen-teks hover:bg-lapis"
+                              className="group flex w-16 flex-col items-center gap-1 rounded-xl py-1 text-aksen-kuat"
                             >
                               <span
                                 aria-hidden="true"
-                                className="grid size-12 place-items-center rounded-full border-[2.5px] border-dashed border-current group-aria-pressed:border-solid"
+                                className="grid size-12 place-items-center rounded-full bg-lapis shadow-timbul-kecil group-aria-pressed:bg-lekuk group-aria-pressed:shadow-cekung"
                               >
                                 <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                                   <path d="M2.5 12.5l4.5 4.500L15.5 8M11.5 16l1 1L21.5 8" />
@@ -202,7 +204,7 @@ export function DaftarItem({
                                   type="button"
                                   aria-pressed={porsi > 0}
                                   onClick={() => onTambahPorsi(i.id, o.id)}
-                                  className="flex w-full flex-col items-center gap-1 rounded-xl py-1 hover:bg-lapis"
+                                  className="flex w-full flex-col items-center gap-1 rounded-2xl py-1"
                                 >
                                   <Piring nama={o.nama} terisi={porsi > 0} />
                                   <span className="w-full px-0.5 text-center text-xs font-semibold">
@@ -221,7 +223,7 @@ export function DaftarItem({
                                   >
                                     <span
                                       aria-hidden="true"
-                                      className="grid size-6 place-items-center rounded-full border-2 border-latar bg-redup text-latar group-hover:bg-tinta"
+                                      className="grid size-6 place-items-center rounded-full bg-redup text-lapis shadow-[0_3px_5px_-1px_var(--bayang)] group-hover:bg-tinta"
                                     >
                                       <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                                         <path d="M2 6h8" />
@@ -248,7 +250,7 @@ export function DaftarItem({
                       {berikutnya && jumlahPeserta(i) > 0 ? (
                         <button
                           type="button"
-                          className="tombol tombol-garis mt-3"
+                          className="tombol tombol-kedua mt-3"
                           onClick={() =>
                             pindah(
                               berikutnya.id,
@@ -269,7 +271,7 @@ export function DaftarItem({
         </ul>
       ) : null}
 
-      <div className={item.length > 0 ? 'border-t-2 border-garis pt-4' : ''}>
+      <div className={item.length > 0 ? 'pt-4' : ''}>
         {cocok}
         {idForm === 'baru' ? (
           <FormItem
@@ -286,7 +288,7 @@ export function DaftarItem({
             onBatal={item.length > 0 ? () => buka(null) : undefined}
           />
         ) : (
-          <button type="button" className="tombol tombol-garis" onClick={() => buka('baru')}>
+          <button type="button" className="tombol tombol-kedua" onClick={() => buka('baru')}>
             Tambah item
           </button>
         )}

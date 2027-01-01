@@ -27,7 +27,7 @@ export function BiayaTambahan({ diskon, service, pajak, subtotal, onUbah }: Prop
   }
 
   return (
-    <section aria-labelledby="judul-biaya">
+    <section className="kartu" aria-labelledby="judul-biaya">
       <h2 id="judul-biaya" className="text-2xl leading-tight">
         Ada diskon, service, atau pajak?
       </h2>
@@ -51,12 +51,12 @@ export function BiayaTambahan({ diskon, service, pajak, subtotal, onUbah }: Prop
               onUbah={(nilai) => onUbah({ diskon: { jenis: 'persen', nilai } })}
             />
           )}
-          <fieldset className="flex shrink-0 rounded-[0.625rem] border-2 border-bibir bg-lapis p-0.5">
+          <fieldset className="flex shrink-0 rounded-[1.25rem] bg-lekuk p-[0.3125rem] shadow-cekung">
             <legend className="sr-only">Satuan diskon</legend>
             {JENIS.map(({ id, label }) => (
               <label
                 key={id}
-                className="grid min-w-12 cursor-pointer place-items-center rounded-md font-bold text-redup hover:text-tinta has-checked:bg-aksen has-checked:text-di-aksen has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-aksen-teks"
+                className="grid min-w-12 cursor-pointer place-items-center rounded-[0.9375rem] font-bold text-redup hover:text-tinta has-checked:bg-aksen has-checked:text-di-aksen has-checked:shadow-timbul-aksen has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-aksen-teks"
               >
                 <input
                   type="radio"

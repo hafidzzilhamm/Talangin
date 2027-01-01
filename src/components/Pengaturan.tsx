@@ -23,7 +23,7 @@ export function Pengaturan({ teman, onLupakan, onTutup }: Props) {
           {DAFTAR_TEMA.map(({ id, nama }) => (
             <label
               key={id}
-              className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 border-garis px-3 hover:border-bibir has-checked:border-aksen-teks has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-aksen-teks"
+              className="flex min-h-14 cursor-pointer items-center gap-3 rounded-[1.375rem] px-3.5 shadow-timbul-kecil has-checked:bg-lekuk has-checked:shadow-cekung has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-aksen-teks"
             >
               <input
                 type="radio"

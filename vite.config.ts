@@ -13,9 +13,11 @@ function pekerjaLuring(): Plugin {
       order: 'post',
       handler(_, hasil) {
         const umum = readdirSync('public')
+        // Huruf yang tidak dipakai bahasa Indonesia tetap ada, tapi tidak disimpan di awal.
+        const jarang = /-(cyrillic|cyrillic-ext|vietnamese)-/
         const nama = Object.keys(hasil).filter((n) => n !== 'index.html')
         const struk = nama.filter((n) => /\.(onnx|wasm)$|struk\.worker/.test(n))
-        const berkas = ['./', ...umum, ...nama.filter((n) => !struk.includes(n))]
+        const berkas = ['./', ...umum, ...nama.filter((n) => !struk.includes(n) && !jarang.test(n))]
 
         // Nama di assets/ sudah memuat hash isinya. index.html dan isi public/ tidak, jadi dihitung di sini.
         const html = hasil['index.html']

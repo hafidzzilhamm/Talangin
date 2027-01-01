@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Talangin: bagi tagihan makan bareng</title>
     <meta name="description" content="Bagi tagihan makan bareng teman sampai ke Rupiah terakhir, lalu kirim hasilnya ke WhatsApp." />
-    <meta name="theme-color" content="#F3F5F7" />
+    <meta name="theme-color" content="#CDDCFB" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2" />
     <script>
       // Pasang tema sebelum halaman digambar, supaya warnanya tidak berkedip.
       try {
@@ -20,6 +20,19 @@
     </script>
   </head>
   <body>
+    <!-- Saringan tanah liat untuk logo, dipakai lewat filter: url(#tanah). -->
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <filter id="tanah" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="b" />
+        <feOffset in="b" dy="-3" result="t" />
+        <feComposite in="SourceAlpha" in2="t" operator="out" result="gelap" />
+        <feFlood flood-color="#000" flood-opacity=".28" /><feComposite in2="gelap" operator="in" result="g" />
+        <feOffset in="b" dy="3" result="u" />
+        <feComposite in="SourceAlpha" in2="u" operator="out" result="terang" />
+        <feFlood flood-color="#fff" flood-opacity=".6" /><feComposite in2="terang" operator="in" result="h" />
+        <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="g" /><feMergeNode in="h" /></feMerge>
+      </filter>
+    </svg>
     <!-- Layar pembuka. Tampil sebelum JavaScript selesai dimuat, lalu ditutup oleh src/lib/pembuka.ts. -->
     <div id="pembuka" aria-hidden="true">
       <svg viewBox="-2 0 68 68">

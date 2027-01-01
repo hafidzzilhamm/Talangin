@@ -169,7 +169,7 @@ export function App() {
         Langsung ke isian
       </a>
       <div key={sesi} className="mx-auto max-w-2xl tepi pt-[env(safe-area-inset-top)] pb-44 lg:max-w-5xl">
-        <header className="flex items-center justify-between gap-2 py-4">
+        <header className="flex items-center justify-between gap-2 px-1.5 py-4">
           <h1 translate="no" className="flex items-center gap-2 text-2xl leading-none">
             <Logo className="size-8 max-[359px]:hidden" />
             Talangin
@@ -221,8 +221,8 @@ export function App() {
           </div>
         </header>
 
-        <main id="isi" className="mt-3 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
-          <div className="grid grid-cols-1 content-start gap-10">
+        <main id="isi" className="mt-3 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-8">
+          <div className="grid grid-cols-1 content-start gap-5">
             <DaftarOrang
               orang={tagihan.orang}
               teman={teman}
@@ -273,7 +273,7 @@ export function App() {
               }
             />
           </div>
-          <div className="grid grid-cols-1 content-start gap-10">
+          <div className="grid grid-cols-1 content-start gap-5">
             <BiayaTambahan
               diskon={tagihan.diskon}
               service={tagihan.service}
@@ -293,24 +293,22 @@ export function App() {
         </main>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 border-t-2 border-garis bg-lapis">
-        <div className="mx-auto max-w-2xl tepi pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:max-w-5xl">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <div>
-              <p className="text-sm text-redup">Total tagihan</p>
-              <p className="font-judul text-2xl leading-tight whitespace-nowrap">
-                {biayaValid(tagihan) ? formatRupiah(hitungTotal(tagihan).total) : 'Cek biaya dulu'}
-              </p>
-              {belumDipilih.length > 0 && tagihan.orang.length > 0 ? (
-                <p className="text-sm font-semibold text-aksen-teks">{belumDipilih.length} item belum dipilih</p>
-              ) : null}
-            </div>
-            <button type="button" className="tombol tombol-utama shrink-0" onClick={lihatHasil}>
-              Lihat hasil
-            </button>
+      <div className="bilah max-w-2xl lg:max-w-5xl">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div>
+            <p className="text-sm text-redup">Total tagihan</p>
+            <p className="font-judul text-2xl leading-tight whitespace-nowrap">
+              {biayaValid(tagihan) ? formatRupiah(hitungTotal(tagihan).total) : 'Cek biaya dulu'}
+            </p>
+            {belumDipilih.length > 0 && tagihan.orang.length > 0 ? (
+              <p className="text-sm font-semibold text-aksen-kuat">{belumDipilih.length} item belum dipilih</p>
+            ) : null}
           </div>
-          <Pesan>{dicoba ? masalah[0]?.pesan : null}</Pesan>
+          <button type="button" className="tombol tombol-utama shrink-0" onClick={lihatHasil}>
+            Lihat hasil
+          </button>
         </div>
+        <Pesan>{dicoba ? masalah[0]?.pesan : null}</Pesan>
       </div>
 
       {dialogKonfirmasi}

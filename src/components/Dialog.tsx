@@ -29,7 +29,7 @@ export function Dialog({ judul, onTutup, children }: Props) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onTutup()
       }}
-      className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-lapis text-tinta backdrop:bg-black/50 sm:mb-auto sm:rounded-3xl"
+      className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[2.25rem] bg-lapis text-tinta shadow-[inset_0_6px_8px_var(--kilap)] backdrop:bg-black/50 sm:mb-auto sm:rounded-[2.25rem]"
     >
       <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <h2 id={idJudul} className="text-2xl leading-tight break-words">

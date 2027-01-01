@@ -30,7 +30,7 @@ export function LembarCetak({ tagihan, pembayar, bagian, rincian }: Props) {
 
       <p className="mt-4 flex items-baseline justify-between gap-4 border-y-2 border-dashed border-black py-2 font-bold">
         Total tagihan
-        <span className="font-judul text-[15pt] font-normal">{formatRupiah(hitungTotal(tagihan).total)}</span>
+        <span className="font-judul text-[15pt]">{formatRupiah(hitungTotal(tagihan).total)}</span>
       </p>
 
       <ul className={`mt-1 ${rincian ? 'columns-[72mm] gap-x-[10mm]' : ''}`}>

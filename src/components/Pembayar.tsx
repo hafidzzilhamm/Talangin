@@ -12,7 +12,7 @@ interface Props {
 
 export function Pembayar({ orang, pembayar, peringatkan, onPilih, onRekening }: Props) {
   return (
-    <section id="pembayar" aria-labelledby="judul-pembayar">
+    <section id="pembayar" className="kartu" aria-labelledby="judul-pembayar">
       <h2 id="judul-pembayar" className="text-2xl leading-tight">
         Siapa yang bayar duluan?
       </h2>
@@ -24,7 +24,7 @@ export function Pembayar({ orang, pembayar, peringatkan, onPilih, onRekening }: 
           {orang.map((o) => (
             <label
               key={o.id}
-              className="flex w-19 cursor-pointer flex-col items-center gap-1 rounded-xl py-1 hover:bg-lapis has-focus-visible:outline-3 has-focus-visible:outline-aksen-teks"
+              className="flex w-19 cursor-pointer flex-col items-center gap-1 rounded-2xl py-1 has-focus-visible:outline-3 has-focus-visible:outline-aksen-teks"
             >
               <input
                 type="radio"

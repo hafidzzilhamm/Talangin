@@ -104,7 +104,7 @@ export function FormItem({ awal, fokus = false, onSimpan, onBatal, onHapus, onDr
       <Pesan id="salah-jumlah-item">{salah.jumlah}</Pesan>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-3">
-        <button type="submit" className="tombol tombol-garis">
+        <button type="submit" className="tombol tombol-kedua">
           Simpan item
         </button>
         {onBatal ? (

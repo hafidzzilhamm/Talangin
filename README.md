@@ -75,4 +75,6 @@ src/index.css     warna tiap tema dan gaya dasar
 
 Logo digambar di tiga tempat dengan bentuk yang sama: `src/components/Logo.tsx`, `public/favicon.svg`, dan layar pembuka di `index.html`.
 
+Gayanya tanah liat (claymorphism): yang bisa diketuk memakai bayangan `timbul`, wadahnya memakai `cekung`. Keduanya didefinisikan di `src/index.css` dan ikut warna tema. Font: Fredoka dan Nunito.
+
 Menambah tema: tambahkan warnanya di `src/index.css` (terang dan gelap), lalu daftarkan namanya di `src/lib/tema.ts`.

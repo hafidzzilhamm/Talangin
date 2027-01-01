@@ -48,7 +48,7 @@ export function FotoStruk({ onTerbaca }: { onTerbaca: (isi: IsiStruk) => void })
         }}
       />
       {tahap === 'diam' ? (
-        <button type="button" className="tombol tombol-garis gap-2.5" onClick={() => input.current?.click()}>
+        <button type="button" className="tombol tombol-kedua gap-2.5" onClick={() => input.current?.click()}>
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
             <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H7.5L9 4.5h6L16.5 7h3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
             <circle cx="12" cy="12.7" r="3.4" />
@@ -58,7 +58,7 @@ export function FotoStruk({ onTerbaca }: { onTerbaca: (isi: IsiStruk) => void })
       ) : null}
       <div aria-live="polite">
         {tahap !== 'diam' ? (
-          <div className="flex min-h-12 items-center justify-between gap-4 rounded-lg bg-lapis py-2 pr-2 pl-4">
+          <div className="flex min-h-12 items-center justify-between gap-4 nampan rounded-[1.25rem] py-2 pr-2 pl-4">
             <p className="font-semibold">
               {tahap === 'siap' ? 'Nyiapin pembaca struk…' : 'Lagi baca struknya…'}
               {tahap === 'siap' ? (

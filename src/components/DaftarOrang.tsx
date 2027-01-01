@@ -45,7 +45,7 @@ export function DaftarOrang({ orang, teman, onTambah, onHapus, onDraf }: Props) 
   }
 
   return (
-    <section id="orang" aria-labelledby="judul-orang">
+    <section id="orang" className="kartu" aria-labelledby="judul-orang">
       <h2 id="judul-orang" className="text-2xl leading-tight">
         Siapa aja yang ikut makan?
       </h2>
@@ -58,13 +58,13 @@ export function DaftarOrang({ orang, teman, onTambah, onHapus, onDraf }: Props) 
                 type="button"
                 aria-label={`Hapus ${o.nama}`}
                 onClick={() => onHapus(o)}
-                className="group flex w-full flex-col items-center gap-1 rounded-xl"
+                className="group flex w-full flex-col items-center gap-1 rounded-2xl"
               >
                 <span className="relative">
                   <Piring nama={o.nama} besar />
                   <span
                     aria-hidden="true"
-                    className="absolute -top-1 -right-2 grid size-6 place-items-center rounded-full border-2 border-latar bg-redup text-latar group-hover:bg-tinta"
+                    className="absolute -top-1 -right-2 grid size-6 place-items-center rounded-full bg-redup text-lapis shadow-[0_3px_5px_-1px_var(--bayang)] group-hover:bg-tinta"
                   >
                     <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                       <path d="M2 2l8 8M10 2l-8 8" />
@@ -86,11 +86,11 @@ export function DaftarOrang({ orang, teman, onTambah, onHapus, onDraf }: Props) 
                   flushSync(() => setTerbuka(true))
                   input.current?.focus()
                 }}
-                className="group flex w-full flex-col items-center gap-1 rounded-xl text-aksen-teks"
+                className="group flex w-full flex-col items-center gap-1 rounded-2xl text-aksen-kuat"
               >
                 <span
                   aria-hidden="true"
-                  className="grid size-14 place-items-center rounded-full border-[2.5px] border-dashed border-current font-judul text-2xl group-hover:bg-lapis"
+                  className="grid size-14 place-items-center rounded-full bg-lapis font-judul text-2xl shadow-timbul-kecil group-active:shadow-cekung"
                 >
                   +
                 </span>
@@ -124,7 +124,7 @@ export function DaftarOrang({ orang, teman, onTambah, onHapus, onDraf }: Props) 
               aria-describedby="salah-nama-orang"
               className="bidang"
             />
-            <button type="submit" className="tombol tombol-garis shrink-0">
+            <button type="submit" className="tombol tombol-kedua shrink-0">
               Tambah
             </button>
           </div>
@@ -142,9 +142,9 @@ export function DaftarOrang({ orang, teman, onTambah, onHapus, onDraf }: Props) 
                     gantiNama('')
                     setTerbuka(true)
                   }}
-                  className="flex min-h-11 max-w-full items-center gap-1.5 rounded-full border-2 border-garis bg-lapis px-3.5 font-semibold hover:border-bibir"
+                  className="flex min-h-11 max-w-full items-center gap-1.5 rounded-full bg-lapis px-4 font-semibold shadow-timbul-kecil active:shadow-cekung"
                 >
-                  <span aria-hidden="true" className="text-aksen-teks">
+                  <span aria-hidden="true" className="text-aksen-kuat">
                     +
                   </span>
                   <span className="truncate">{t.nama}</span>
