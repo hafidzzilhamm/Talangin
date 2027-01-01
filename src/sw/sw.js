@@ -1,9 +1,9 @@
 /*
- * Service worker: membuat Talangin bisa dibuka tanpa internet.
+ * Service worker: membuat Tombokin bisa dibuka tanpa internet.
  * `__VERSI__`, `__BERKAS__`, dan `__BERKAS_STRUK__` diisi waktu build oleh vite.config.ts.
  */
-const CACHE = 'talangin-__VERSI__'
-const CACHE_STRUK = 'talangin-struk'
+const CACHE = 'tombokin-__VERSI__'
+const CACHE_STRUK = 'tombokin-struk'
 /** Disimpan begitu halaman pertama kali dibuka. */
 const BERKAS = __BERKAS__
 /** Pembaca struk, belasan MB. Baru disimpan setelah Foto struk dipakai. */
@@ -25,7 +25,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     (async () => {
       for (const nama of await caches.keys())
-        if (nama.startsWith('talangin-') && nama !== CACHE && nama !== CACHE_STRUK) await caches.delete(nama)
+        if (nama.startsWith('tombokin-') && nama !== CACHE && nama !== CACHE_STRUK) await caches.delete(nama)
       const struk = await caches.open(CACHE_STRUK)
       const dipakai = alamat(BERKAS_STRUK)
       for (const { url } of await struk.keys()) if (!dipakai.includes(url)) await struk.delete(url)

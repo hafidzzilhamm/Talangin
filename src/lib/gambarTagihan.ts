@@ -53,7 +53,7 @@ export function namaBerkas({ tempat }: Pick<Tagihan, 'tempat'>): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-  return `talangin-${nama || 'tagihan'}.png`
+  return `tombokin-${nama || 'tagihan'}.png`
 }
 
 /** Warna tema yang sedang terpasang, termasuk mode gelapnya. */
@@ -184,7 +184,7 @@ function susunBlok(g: Kanvas, tagihan: Tagihan, pembayar: Orang, rincian: boolea
         g.translate(-32, -50)
         tanah(g, new Path2D(SOBEKAN), w.sobekan, dalamLogo, jatuh)
       })
-      tulis(g, ['Talangin'], TEPI + 48, y, { huruf: `700 22px ${JUDUL}`, warna: w.tinta, tinggi: 38 })
+      tulis(g, ['Tombokin'], TEPI + 48, y, { huruf: `700 22px ${JUDUL}`, warna: w.tinta, tinggi: 38 })
       if (tagihan.waktu > 0)
         tulis(g, [formatWaktu(tagihan.waktu)], LEBAR - TEPI - 4, y, {
           huruf: `600 12.5px ${TEKS}`,

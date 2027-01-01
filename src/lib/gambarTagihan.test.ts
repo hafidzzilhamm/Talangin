@@ -21,8 +21,8 @@ describe('potongBaris', () => {
 })
 
 it('namaBerkas aman dipakai di semua perangkat', () => {
-  expect(namaBerkas({ tempat: ' Crêpe "Bu Tini" / 2 ' })).toBe('talangin-crepe-bu-tini-2.png')
-  expect(namaBerkas({ tempat: '🍜' })).toBe('talangin-tagihan.png')
+  expect(namaBerkas({ tempat: ' Crêpe "Bu Tini" / 2 ' })).toBe('tombokin-crepe-bu-tini-2.png')
+  expect(namaBerkas({ tempat: '🍜' })).toBe('tombokin-tagihan.png')
 })
 
 it('kotakDiAsli mengembalikan kotak dari foto yang diputar', () => {

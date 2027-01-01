@@ -11,7 +11,7 @@ export function Kepala({ onMulaiBaru, onPengaturan }: Props) {
     <header className="kartu mt-2.5 flex items-center justify-between gap-2 rounded-[1.875rem] py-2.5 pr-2.5 pl-4">
       <h1 translate="no" className="flex items-center gap-2 text-2xl leading-none">
         <Logo className="size-9 max-[359px]:hidden" />
-        Talangin
+        Tombokin
       </h1>
       <div className="flex">
         <Alat

@@ -1,4 +1,4 @@
-# Talangin
+# Tombokin
 
 Web app buat bagi tagihan makan bareng teman. Tanpa login dan tanpa server: semua data disimpan di browser (localStorage), dan foto struk dibaca langsung di perangkat.
 

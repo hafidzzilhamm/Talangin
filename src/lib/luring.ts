@@ -1,7 +1,7 @@
 /** Sudah dibuka dari ikon di layar utama, bukan dari tab browser. */
 export const terpasang = () => matchMedia('(display-mode: standalone)').matches
 
-/** Menyiapkan Talangin supaya bisa dibuka tanpa internet. Kalau browser menolak, aplikasinya tetap jalan biasa. */
+/** Menyiapkan Tombokin supaya bisa dibuka tanpa internet. Kalau browser menolak, aplikasinya tetap jalan biasa. */
 export async function siapkanLuring() {
   if (!import.meta.env.PROD) return
   try {

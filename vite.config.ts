@@ -30,7 +30,7 @@ function pekerjaLuring(): Plugin {
           type: 'asset',
           fileName: 'sw.js',
           source: readFileSync('src/sw/sw.js', 'utf8')
-            .replace("'talangin-__VERSI__'", `'talangin-${hash.digest('hex').slice(0, 12)}'`)
+            .replace("'tombokin-__VERSI__'", `'tombokin-${hash.digest('hex').slice(0, 12)}'`)
             .replace('= __BERKAS__', `= ${JSON.stringify(berkas)}`)
             .replace('= __BERKAS_STRUK__', `= ${JSON.stringify(struk)}`),
         })

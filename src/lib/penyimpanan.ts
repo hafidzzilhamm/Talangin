@@ -2,6 +2,7 @@ import type { Item, Orang, Tagihan, Teman } from '../types'
 import { batasiPorsi } from './tagihan'
 import { cekItem } from './validasi'
 
+// Kuncinya memakai nama lama aplikasi, sengaja tidak diganti supaya data yang sudah tersimpan tetap terbaca.
 const KUNCI_TAGIHAN = 'talangin:tagihan:v1'
 const KUNCI_RIWAYAT = 'talangin:riwayat:v1'
 const KUNCI_TEMAN = 'talangin:teman:v1'
